@@ -3,158 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
-  <title>Gather — Meal prep planner</title>
+  <meta name="theme-color" content="#f4f1ea">
+  <title>Gather — Personal meal prep</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23276a4b'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='white'>G</text></svg>">
   <style>
     :root {
       color-scheme: light;
-      --ink: #202b25;
-      --muted: #748078;
-      --line: #e7e9e3;
+      --ink: #1f2a24;
+      --muted: #5b675f;
+      --line: #e4e7df;
       --paper: #fff;
-      --canvas: #f7f6f2;
+      --canvas: #f4f1ea;
       --green: #276a4b;
-      --green-dark: #1d5239;
-      --green-soft: #e8f2eb;
-      --orange: #e7824c;
-      --shadow: 0 12px 32px rgb(34 51 39 / 6%);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --green-dark: #1b4d36;
+      --green-soft: #e7f2ea;
+      --gold: #c9843a;
+      --shadow: 0 16px 40px rgb(40 52 42 / 7%);
+      font-family: "Avenir Next", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
-    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-    .sidebar { display: flex; flex-direction: column; padding: 28px 18px; background: #f0f3ed; border-right: 1px solid #e6e9e2; }
-    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 38px; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
-    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 12px; color: #fff; background: var(--green); font-size: 18px; }
-    .nav-label { padding: 0 12px 10px; color: #929b93; font-size: 10px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
-    .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; color: #69756c; background: transparent; text-align: left; font-size: 13px; font-weight: 650; }
-    .nav-item.active { color: var(--green-dark); background: #dfece2; }
-    .nav-icon { display: inline-grid; width: 20px; place-items: center; font-size: 16px; }
-    .sidebar-note { margin-top: auto; padding: 16px 14px; border: 1px solid #dfe6dc; border-radius: 13px; color: #66746a; background: rgb(255 255 255 / 55%); font-size: 11px; line-height: 1.6; }
-    .sidebar-note strong { display: block; margin-bottom: 4px; color: #34493b; font-size: 12px; }
-    main { min-width: 0; padding: 38px clamp(20px, 5vw, 72px) 60px; }
+    a { color: var(--green-dark); }
+    .app-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; padding: 28px 18px; background: #eef2ea; border-right: 1px solid #e1e6db; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 18px; font-size: 20px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; color: #fff; background: var(--green); font-size: 18px; }
+    .edition-switch { display: flex; gap: 6px; margin: 0 0 18px; }
+    .edition-switch a { flex: 1; padding: 8px; border-radius: 8px; color: #4f5d54; text-align: center; text-decoration: none; font-size: 11px; font-weight: 700; }
+    .edition-switch a.active { color: var(--green-dark); background: #dceadf; }
+    .nav-label { padding: 0 12px 10px; color: #5f6d63; font-size: 10px; font-weight: 750; letter-spacing: 1.3px; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; color: #4f5d54; background: transparent; text-align: left; font-size: 13px; font-weight: 650; min-height: 44px; }
+    .nav-item.active { color: var(--green-dark); background: #dceadf; }
+    .sidebar-note { margin-top: auto; padding: 16px 14px; border: 1px solid #dbe3d6; border-radius: 13px; color: #4f5d54; background: rgb(255 255 255 / 60%); font-size: 12px; line-height: 1.6; }
+    .sidebar-note strong { display: block; margin-bottom: 4px; color: #34493b; }
+    main { min-width: 0; padding: 36px clamp(18px, 4vw, 64px) 56px; }
     .main-inner { width: min(1120px, 100%); margin: 0 auto; }
-    .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
-    .eyebrow { margin: 0 0 7px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -1.3px; line-height: 1.12; }
-    .subhead { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    .date-pill { flex: 0 0 auto; padding: 9px 13px; border: 1px solid var(--line); border-radius: 99px; color: #69756c; background: #fff; font-size: 11px; font-weight: 650; }
+    .topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 7px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -1.4px; line-height: 1.08; overflow-wrap: anywhere; }
+    .subhead { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 46rem; }
+    .date-pill { flex: 0 0 auto; padding: 9px 13px; border: 1px solid var(--line); border-radius: 99px; color: #4f5d54; background: #fff; font-size: 12px; font-weight: 650; }
     .page { display: none; }
     .page.active { display: block; }
-    .panel { margin-bottom: 22px; padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
-    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
-    h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
-    .panel-description { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-    .recipe-list { display: grid; gap: 9px; }
-    .recipe-row { display: grid; grid-template-columns: 21px minmax(0, 1fr) auto 88px; align-items: center; gap: 13px; padding: 12px 13px; border: 1px solid #edf0ea; border-radius: 12px; background: #fff; transition: border-color .15s, background .15s; }
-    .recipe-row:has(.recipe-check:checked) { border-color: #bed6c5; background: #fbfdfb; }
-    .recipe-check { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
-    .recipe-title { font-size: 13px; font-weight: 700; }
-    .recipe-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
-    .recipe-tag { padding: 5px 8px; border-radius: 99px; color: #67746a; background: #f2f4f0; font-size: 9px; font-weight: 700; white-space: nowrap; }
-    .servings-field { display: flex; align-items: center; justify-content: flex-end; gap: 7px; color: var(--muted); font-size: 10px; white-space: nowrap; }
-    .servings-input { width: 50px; padding: 7px 5px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; text-align: center; font-size: 12px; }
+    .panel { margin-bottom: 20px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); min-width: 0; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .panel-description { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .stat .label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+    .stat .value { margin-top: 6px; font-size: 26px; font-weight: 750; letter-spacing: -.5px; }
+    .recipe-list { display: grid; gap: 10px; }
+    .recipe-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border: 1px solid #ecefe8; border-radius: 14px; background: #fff; }
+    .recipe-row:has(.recipe-check:checked) { border-color: #bdd4c4; background: #f8fcf8; }
+    .recipe-check, .shop-check { width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+    .recipe-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+    .recipe-meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .servings-field { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .servings-input, .compact-input { width: 68px; min-height: 38px; padding: 7px; border: 1px solid var(--line); border-radius: 9px; text-align: center; }
     input:focus, select:focus, textarea:focus { outline: 2px solid #a7ccb2; outline-offset: 1px; }
-    .empty-state { padding: 22px; border: 1px dashed #dfe5dc; border-radius: 12px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.6; }
-    .summary-strip { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 18px 0 11px; }
-    .summary-count { color: var(--muted); font-size: 11px; }
+    .empty-state { padding: 22px; border: 1px dashed #d9e1d6; border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.6; }
+    .summary-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 16px; flex-wrap: wrap; }
+    .summary-count { color: var(--muted); font-size: 13px; }
     .summary-count strong { color: var(--ink); }
-    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border: 1px solid transparent; border-radius: 9px; color: #fff; background: var(--green); font-size: 11px; font-weight: 700; transition: background .15s, transform .15s; }
-    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; color: #fff; background: var(--green); font-size: 13px; font-weight: 700; }
+    .button:hover { background: var(--green-dark); }
+    .button:disabled { opacity: .55; cursor: not-allowed; }
     .button.secondary { border-color: var(--line); color: #46564b; background: #fff; }
     .button.secondary:hover { background: #f6f8f4; }
-    .button.small { padding: 7px 10px; font-size: 10px; }
+    .button.small { min-height: 34px; padding: 7px 10px; font-size: 12px; }
     .button.danger { color: #9c463d; background: #fcf1ef; }
-    .button.danger:hover { background: #f7e5e2; }
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .result-panel { min-width: 0; margin: 0; padding: 21px; }
-    .result-title { display: flex; align-items: center; gap: 10px; }
-    .result-title-icon { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: var(--green-soft); font-size: 15px; }
-    .result-title h2 { font-size: 14px; }
-    .result-list { display: grid; gap: 0; }
-    .result-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px; padding: 12px 0; border-bottom: 1px solid #eff1ed; }
-    .result-item:last-child { border-bottom: 0; }
-    .result-name { font-size: 11px; font-weight: 700; text-transform: capitalize; }
-    .result-detail { margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.45; }
-    .result-amount { color: var(--green-dark); font-size: 11px; font-weight: 750; text-align: right; white-space: nowrap; }
-    .portion-list { display: grid; gap: 12px; }
-    .portion-card { padding: 12px; border: 1px solid #edf0ea; border-radius: 11px; }
-    .portion-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 10px; font-weight: 750; }
-    .portion-heading span:last-child { color: var(--muted); font-weight: 600; }
-    .portion-line { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; color: #66746a; font-size: 10px; }
-    .portion-line strong { color: #33483a; font-weight: 700; text-align: right; }
-    .notice { margin-bottom: 16px; padding: 11px 14px; border: 1px solid #f1c8b7; border-radius: 10px; color: #834327; background: #fff7f2; font-size: 11px; line-height: 1.5; }
+    .toolbar, .recipe-tools, .form-actions, .recipe-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .result-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+    .aisle-block { margin-bottom: 14px; }
+    .aisle-title { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--green-dark); font-size: 13px; }
+    .shop-item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2ed; align-items: start; }
+    .shop-item:last-child { border-bottom: 0; }
+    .shop-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .shop-detail { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .shop-amount { color: var(--green-dark); font-size: 13px; font-weight: 750; text-align: right; }
+    .checked-row { opacity: .55; text-decoration: line-through; }
+    .portion-card { padding: 13px; border: 1px solid #ecefe8; border-radius: 12px; margin-bottom: 10px; }
+    .portion-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 13px; font-weight: 750; }
+    .portion-line { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: #4f5d54; font-size: 13px; }
+    .notice { margin-bottom: 16px; padding: 11px 14px; border: 1px solid #f1c8b7; border-radius: 10px; color: #834327; background: #fff7f2; font-size: 13px; line-height: 1.5; }
+    .notice.connected { border-color: #c5ddcd; color: var(--green-dark); background: #f3faf5; }
     .notice:empty { display: none; }
     .recipe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 13px; }
-    .recipe-card { display: flex; flex-direction: column; min-height: 183px; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
-    .recipe-card h3 { margin: 0; font-size: 14px; }
-    .recipe-card .card-meta { margin: 5px 0 13px; color: var(--muted); font-size: 10px; }
-    .ingredient-preview { margin: 0 0 16px; color: #67746b; font-size: 10px; line-height: 1.6; }
-    .recipe-card-actions { display: flex; gap: 8px; margin-top: auto; }
-    .recipe-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 140px; gap: 13px; margin: 17px 0 13px; }
-    .field { display: grid; gap: 6px; color: #556259; font-size: 10px; font-weight: 700; }
-    .field input, .field textarea { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; font-size: 11px; }
+    .recipe-card { display: flex; flex-direction: column; min-height: 180px; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+    .recipe-card h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+    .card-meta { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
+    .ingredient-preview { margin: 0 0 16px; color: #4f5d54; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .form-grid { display: grid; grid-template-columns: 1fr 140px; gap: 13px; margin: 8px 0 13px; }
+    .field { display: grid; gap: 6px; color: #556259; font-size: 12px; font-weight: 700; }
+    .field input, .field textarea, .field select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; }
     .field textarea { min-height: 132px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.6; }
-    #recipe-instructions { min-height: 220px; }
-    .form-hint { margin: -4px 0 14px; color: var(--muted); font-size: 10px; line-height: 1.5; }
-    .form-actions { display: flex; gap: 8px; }
-    .print-only { display: none; }
-    .rules-list { display: grid; gap: 13px; margin: 18px 0 0; padding: 0; list-style: none; }
-    .rules-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; color: #5c6a60; font-size: 12px; line-height: 1.6; }
+    .form-hint, .footer-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .field-error { color: #9c463d; font-size: 12px; min-height: 1em; }
+    .catalog-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .catalog-table th, .catalog-table td { padding: 8px 7px; border-bottom: 1px solid #eff1ed; text-align: left; }
+    .catalog-table input, .catalog-table select { width: 100%; padding: 6px 7px; border: 1px solid var(--line); border-radius: 7px; font-size: 12px; }
+    .rules-list { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .rules-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; color: #4f5d54; font-size: 13px; line-height: 1.6; }
     .rules-list li span:first-child { color: var(--green); font-weight: 800; }
-    .footer-note { margin-top: 15px; color: #88938a; font-size: 10px; line-height: 1.6; }
+    @media (max-width: 900px) {
+      .result-grid, .stat-grid, .form-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 850px) {
       .app-shell { grid-template-columns: 1fr; }
-      .sidebar { position: sticky; z-index: 3; top: 0; flex-direction: row; align-items: center; gap: 12px; padding: 9px 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .sidebar { position: sticky; z-index: 3; top: 0; flex-direction: row; align-items: center; gap: 8px; padding: 10px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
       .brand { padding: 0 8px 0 0; font-size: 16px; }
-      .brand-mark { width: 31px; height: 31px; }
-      .nav-label, .sidebar-note { display: none; }
-      .nav-item { width: auto; padding: 9px 10px; font-size: 11px; }
-      .nav-icon { display: none; }
-      main { padding-top: 25px; }
-    }
-    @media (max-width: 650px) {
-      .sidebar { justify-content: space-between; gap: 2px; padding: 8px; }
-      .brand { gap: 7px; padding-right: 4px; font-size: 14px; }
-      .brand-mark { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
-      .nav-item { padding: 8px 9px; font-size: 10px; }
-      main { padding: 24px 14px 40px; }
-      .topline { align-items: flex-start; margin-bottom: 20px; }
+      .nav-label, .sidebar-note, .edition-switch { display: none; }
+      .nav-item { width: auto; white-space: nowrap; }
+      main { padding-top: 22px; }
       .date-pill { display: none; }
-      .panel { padding: 16px; }
-      .recipe-row { grid-template-columns: 19px minmax(0, 1fr) 76px; gap: 9px; padding: 11px 9px; }
-      .recipe-tag { display: none; }
-      .servings-field { gap: 4px; font-size: 9px; }
-      .servings-input { width: 44px; }
-      .result-grid { grid-template-columns: 1fr; gap: 13px; }
-      .result-panel { padding: 16px; }
-      .summary-strip { align-items: flex-end; }
-      .form-grid { grid-template-columns: 1fr 100px; }
     }
     @media print {
       body { background: #fff; }
-      .sidebar, .topline, #planner-page .panel:first-of-type, .summary-strip .button { display: none !important; }
+      .sidebar, .topline, .no-print, .notice, .picker-panel, .stat-grid, .summary-strip .toolbar { display: none !important; }
       .app-shell { display: block; }
       main { padding: 0; }
-      .result-grid { grid-template-columns: 1fr 1fr; }
-      .panel, .result-panel { box-shadow: none; break-inside: avoid; }
-      .print-only { display: block !important; }
-      .recipe-instruction-page { break-before: page; break-after: page; color: #202b25; }
-      .recipe-instruction-page:last-child { break-after: auto; }
-      .recipe-instruction-page h2 { margin: 0 0 5px; font-size: 24px; }
-      .recipe-print-meta { margin: 0 0 22px; color: #59665d; font-size: 11px; }
-      .recipe-print-section { margin: 0 0 20px; }
-      .recipe-print-section h3 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #dfe5dc; font-size: 13px; }
-      .recipe-print-ingredients { margin: 0; padding-left: 20px; }
-      .recipe-print-ingredients li { padding: 3px 0; font-size: 11px; }
-      .recipe-print-instructions { font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
-      .recipe-print-instructions p { margin: 0 0 9px; }
-      .recipe-print-placeholder { color: #69756c; font-style: italic; }
-      .recipe-instruction-page, .recipe-print-section { break-inside: avoid-page; }
+      .page { display: none !important; }
+      #planner-page { display: block !important; }
+      .panel { box-shadow: none; }
+      .shop-item { break-inside: avoid; }
     }
   </style>
 </head>
@@ -162,101 +137,145 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">✳</span> Gather</div>
-      <div class="nav-label">Workspace</div>
-      <button class="nav-item active" type="button" data-page="planner-page"><span class="nav-icon">▦</span> Meal planner</button>
-      <button class="nav-item" type="button" data-page="recipes-page"><span class="nav-icon">▤</span> My recipes</button>
-      <button class="nav-item" type="button" data-page="guide-page"><span class="nav-icon">ⓘ</span> How it works</button>
-      <div class="sidebar-note"><strong>Made for your kitchen</strong>Your recipes and plans stay in this browser. No account or internet connection needed.</div>
+      <div class="edition-switch" aria-label="Edition">
+        <a class="active" href="index.html" aria-current="page">Personal</a>
+        <a href="business-demo.html">Business ops</a>
+      </div>
+      <div class="nav-label">Kitchen</div>
+      <nav aria-label="Primary">
+        <button class="nav-item active" type="button" data-page="planner-page" aria-current="page">This week</button>
+        <button class="nav-item" type="button" data-page="recipes-page">Recipes</button>
+        <button class="nav-item" type="button" data-page="catalog-page">Ingredients</button>
+        <button class="nav-item" type="button" data-page="guide-page">How it works</button>
+      </nav>
+      <div class="sidebar-note"><strong>Personal Use Edition</strong>Recipes, this week’s plan, and shopping check-offs stay in this browser. No account needed.</div>
     </aside>
     <main>
       <div class="main-inner">
         <div id="storage-notice" class="notice" role="status" aria-live="polite"></div>
         <header class="topline">
           <div>
-            <p class="eyebrow">A calmer kind of meal prep</p>
+            <p class="eyebrow">Personal Use Edition</p>
             <h1 id="page-title">Plan your week</h1>
-            <p class="subhead" id="page-subtitle">Choose recipes, set servings, and let your shopping list add it all up.</p>
+            <p class="subhead" id="page-subtitle">Pick meals, scale servings, and get one shopping list that actually combines chicken breast with chicken breasts.</p>
           </div>
           <div class="date-pill" id="today-label"></div>
         </header>
 
         <section class="page active" id="planner-page">
-          <div class="panel">
+          <div class="stat-grid" id="plan-stats"></div>
+          <div class="panel picker-panel">
             <div class="panel-heading">
               <div>
-                <h2>Recipes for this plan</h2>
-                <p class="panel-description">Select what you want to make and set the total servings for each recipe.</p>
+                <h2>Meals for this week</h2>
+                <p class="panel-description">Check a recipe and set the servings you want. Totals update immediately and stay saved after reload.</p>
+              </div>
+              <div class="toolbar no-print">
+                <button type="button" class="button secondary small" id="select-all">Select all</button>
+                <button type="button" class="button secondary small" id="clear-selection">Clear</button>
               </div>
             </div>
             <div class="recipe-list" id="planner-recipes"></div>
           </div>
           <div class="summary-strip">
             <div class="summary-count" id="selection-summary"></div>
-            <button type="button" class="button secondary" id="print-plan">⎙ &nbsp; Print plan</button>
+            <div class="toolbar no-print">
+              <button type="button" class="button secondary" id="uncheck-shop">Uncheck list</button>
+              <button type="button" class="button" id="print-list">Print shopping list</button>
+            </div>
           </div>
           <div class="result-grid">
-            <section class="panel result-panel">
+            <section class="panel" id="shopping-panel">
               <div class="panel-heading">
-                <div class="result-title"><span class="result-title-icon">🛒</span><div><h2>Shopping list</h2><p class="panel-description">Combined amounts, grouped by ingredient.</p></div></div>
+                <div>
+                  <h2>Shopping list</h2>
+                  <p class="panel-description">Grouped by aisle. Exact recipe totals plus a pack hint for the store.</p>
+                </div>
               </div>
-              <div class="result-list" id="shopping-list"></div>
+              <div id="shopping-list"></div>
             </section>
-            <section class="panel result-panel">
+            <section class="panel">
               <div class="panel-heading">
-                <div class="result-title"><span class="result-title-icon">🥣</span><div><h2>Bulk prep plan</h2><p class="panel-description">See the total to buy and where each portion goes.</p></div></div>
+                <div>
+                  <h2>Scaled portions</h2>
+                  <p class="panel-description">How much of each ingredient goes to each meal.</p>
+                </div>
               </div>
-              <div class="portion-list" id="prep-plan"></div>
+              <div id="prep-plan"></div>
             </section>
           </div>
-          <section class="print-only" id="recipe-printouts" aria-label="Recipe instructions"></section>
-          <p class="footer-note">Totals are scaled from each recipe's original serving count. Only compatible unit types are combined; weight, volume, and item counts remain separate.</p>
+          <p class="footer-note">Weight combines with weight, volume with volume, and counts with matching count units. Catalog aliases merge name variants onto one shopping line.</p>
         </section>
 
         <section class="page" id="recipes-page">
           <div class="panel">
             <div class="panel-heading">
-              <div><h2>Your recipe box</h2><p class="panel-description">Recipes are stored in the local CSV file while the Java app is running. Download a JSON backup to keep a portable copy.</p></div>
+              <div>
+                <h2>Your recipe box</h2>
+                <p class="panel-description">Add, edit, and keep the meals you actually cook. Fractions such as 1/2 and 1 1/2 are welcome.</p>
+              </div>
               <div class="recipe-tools">
-                <button type="button" class="button secondary" id="export-recipes">↓ Export backup</button>
-                <button type="button" class="button secondary" id="import-recipes">↑ Import backup</button>
-                <input type="file" id="recipe-backup-file" accept=".json,application/json" hidden>
-                <button type="button" class="button" id="show-recipe-form">＋ Add recipe</button>
+                <button type="button" class="button secondary" id="export-data">Export backup</button>
+                <button type="button" class="button secondary" id="import-data">Import backup</button>
+                <input type="file" id="backup-file" accept=".json,application/json" hidden>
+                <button type="button" class="button secondary" id="reset-sample">Reset to sample data</button>
+                <button type="button" class="button" id="show-recipe-form">Add recipe</button>
               </div>
             </div>
             <div class="recipe-cards" id="recipe-cards"></div>
           </div>
           <div class="panel" id="recipe-form-panel" hidden>
-            <div class="panel-heading"><div><h2 id="form-title">Add a recipe</h2><p class="panel-description">Enter one ingredient per line using quantity, unit, and ingredient name.</p></div></div>
+            <div class="panel-heading"><div><h2 id="form-title">Add a recipe</h2><p class="panel-description">One ingredient per line. Catalog names keep shopping totals tidy later.</p></div></div>
             <form id="recipe-form">
               <div class="form-grid">
                 <label class="field">Recipe name<input id="recipe-name" required maxlength="80" placeholder="e.g. Lemon herb chicken"></label>
                 <label class="field">Original servings<input id="recipe-servings" type="number" min="1" max="1000" step="1" required value="4"></label>
               </div>
-              <label class="field">Ingredients<textarea id="recipe-ingredients" required placeholder="2 | lb | chicken breast&#10;1 | tbsp | olive oil&#10;3 | clove | garlic"></textarea></label>
-              <p class="form-hint">Format: <strong>quantity | unit | ingredient</strong>. Supported units: g, kg, oz, lb, ml, tsp, tbsp, cup, fl oz, ea, clove, and more. Use “oz” for weight and “fl oz” for volume.</p>
-              <label class="field">Recipe instructions<textarea id="recipe-instructions" placeholder="Write the cooking steps, timing, and any notes for this recipe."></textarea></label>
-              <p class="form-hint">Instructions are optional and will print on their own page for each selected recipe.</p>
-              <div class="form-actions"><button class="button" type="submit" id="save-recipe">Save recipe</button><button class="button secondary" type="button" id="cancel-recipe-form">Cancel</button></div>
+              <label class="field">Ingredients<textarea id="recipe-ingredients" required placeholder="1 1/2 | lb | chicken breast&#10;1/2 | cup | rice&#10;2 | clove | garlic"></textarea></label>
+              <p class="form-hint">Use <strong>quantity | unit | ingredient</strong>, or a natural line like <strong>1/2 cup rice</strong> or <strong>2 lbs. chicken breast</strong>.</p>
+              <p class="field-error" id="recipe-form-error"></p>
+              <label class="field">Instructions<textarea id="recipe-instructions" placeholder="Optional cooking notes."></textarea></label>
+              <div class="form-actions">
+                <button class="button" type="submit" id="save-recipe">Save recipe</button>
+                <button class="button secondary" type="button" id="cancel-recipe-form">Cancel</button>
+              </div>
             </form>
+          </div>
+        </section>
+
+        <section class="page" id="catalog-page">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Ingredient catalog</h2>
+                <p class="panel-description">Canonical names, aliases, aisles, and pack hints. Edit a row and the shopping list updates.</p>
+              </div>
+              <button type="button" class="button" id="add-catalog-item">Add ingredient</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="catalog-table">
+                <thead><tr><th>Name</th><th>Aliases</th><th>Aisle</th><th>Buy unit</th><th>Pack size</th><th></th></tr></thead>
+                <tbody id="catalog-body"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
         <section class="page" id="guide-page">
           <div class="panel">
-            <p class="eyebrow">Simple, transparent conversions</p>
-            <h2>How Gather totals ingredients</h2>
-            <p class="panel-description">A tablespoon of flour and a tablespoon of oil weigh different amounts, so reliable totals need to respect what a unit measures.</p>
+            <p class="eyebrow">Personal meal prep</p>
+            <h2>How Gather helps at home</h2>
             <ul class="rules-list">
-              <li><span>01</span><span><strong>Weight combines with weight.</strong> Grams, kilograms, ounces, and pounds are converted to a common base, then displayed as pounds and ounces.</span></li>
-              <li><span>02</span><span><strong>Volume combines with volume.</strong> Teaspoons, tablespoons, cups, milliliters, and fluid ounces are combined and shown in familiar volume units.</span></li>
-              <li><span>03</span><span><strong>Items combine with items.</strong> Each, cloves, cans, and other count units are totaled only with the same unit.</span></li>
-              <li><span>04</span><span><strong>No guessed density.</strong> Volume is never converted to weight. Add weight or volume consistently in your recipes when you want a single shopping total.</span></li>
-              <li><span>05</span><span><strong>Scaled portions stay visible.</strong> The prep plan shows the scaled amount for every recipe alongside the combined shopping total.</span></li>
+              <li><span>01</span><span><strong>Save the recipes you cook.</strong> Keep a recipe box in this browser, with forgiving ingredient entry.</span></li>
+              <li><span>02</span><span><strong>Scale servings.</strong> A 4-serving recipe planned at 8 servings doubles every ingredient.</span></li>
+              <li><span>03</span><span><strong>Shop from one list.</strong> Aliases merge “chicken breast”, “Chicken Breasts”, and “boneless skinless chicken breasts”.</span></li>
+              <li><span>04</span><span><strong>Print and check off.</strong> The shopping list prints cleanly and remembers what you already bought.</span></li>
+              <li><span>05</span><span><strong>Compare the business idea later.</strong> The <a href="business-demo.html">Business Ops Edition</a> models dump-meal production, shopper/assembler sheets, and ~$5/serving costs.</span></li>
             </ul>
           </div>
           <div class="panel">
-            <h2>Your data stays local</h2>
-            <p class="panel-description">When opened from the Java app, recipes are written to <code>data/recipes.csv</code> beside the project, including ingredient lists and multiline instructions. Keep a copy of that file as your permanent backup. The browser also keeps a cache for recovery. JSON export/import is available to move recipes between installations.</p>
+            <h2>About this repo</h2>
+            <p class="panel-description">The original upload described a Spring Boot app, but the Java <code>src/</code> files and Maven wrapper config in <code>.mvn/</code> were missing. This personal edition is a standalone <code>index.html</code> file. Open it directly — no backend required.</p>
           </div>
         </section>
       </div>
@@ -264,64 +283,66 @@
   </div>
   <script>
     "use strict";
-    const STORAGE_KEY = "gather-recipes-v1";
+
+    const STORAGE_KEY = "gather-personal-v2";
+    const BACKUP_FORMAT = "gather-personal-backup";
+    const MAX_QTY = 100000;
+    const AISLE_ORDER = ["Produce", "Meat & Poultry", "Seafood", "Dairy", "Canned goods", "Grains & Rice", "Oils & Condiments", "Spices", "Frozen", "Other"];
+    const PREP_WORDS = new Set(["boneless", "skinless", "diced", "chopped", "minced", "sliced", "shredded", "cubed", "thinly", "finely"]);
     const units = {
-      g: { dimension: "weight", factor: 1 },
-      gram: { dimension: "weight", factor: 1 },
-      grams: { dimension: "weight", factor: 1 },
-      kg: { dimension: "weight", factor: 1000 },
-      kilogram: { dimension: "weight", factor: 1000 },
-      kilograms: { dimension: "weight", factor: 1000 },
-      oz: { dimension: "weight", factor: 28.349523125 },
-      ounce: { dimension: "weight", factor: 28.349523125 },
-      ounces: { dimension: "weight", factor: 28.349523125 },
-      lb: { dimension: "weight", factor: 453.59237 },
-      lbs: { dimension: "weight", factor: 453.59237 },
-      pound: { dimension: "weight", factor: 453.59237 },
-      pounds: { dimension: "weight", factor: 453.59237 },
-      ml: { dimension: "volume", factor: 1 },
-      milliliter: { dimension: "volume", factor: 1 },
-      milliliters: { dimension: "volume", factor: 1 },
-      l: { dimension: "volume", factor: 1000 },
-      liter: { dimension: "volume", factor: 1000 },
-      liters: { dimension: "volume", factor: 1000 },
-      tsp: { dimension: "volume", factor: 4.92892159375 },
-      teaspoon: { dimension: "volume", factor: 4.92892159375 },
-      teaspoons: { dimension: "volume", factor: 4.92892159375 },
-      tbsp: { dimension: "volume", factor: 14.78676478125 },
-      tablespoon: { dimension: "volume", factor: 14.78676478125 },
-      tablespoons: { dimension: "volume", factor: 14.78676478125 },
-      cup: { dimension: "volume", factor: 236.5882365 },
-      cups: { dimension: "volume", factor: 236.5882365 },
-      "fl oz": { dimension: "volume", factor: 29.5735295625 },
-      "fluid ounce": { dimension: "volume", factor: 29.5735295625 },
-      "fluid ounces": { dimension: "volume", factor: 29.5735295625 },
-      pint: { dimension: "volume", factor: 473.176473 },
-      pints: { dimension: "volume", factor: 473.176473 },
-      qt: { dimension: "volume", factor: 946.352946 },
-      quart: { dimension: "volume", factor: 946.352946 },
-      quarts: { dimension: "volume", factor: 946.352946 },
+      g: { dimension: "weight", factor: 1 }, gram: { dimension: "weight", factor: 1 }, grams: { dimension: "weight", factor: 1 },
+      kg: { dimension: "weight", factor: 1000 }, kilogram: { dimension: "weight", factor: 1000 }, kilograms: { dimension: "weight", factor: 1000 },
+      oz: { dimension: "weight", factor: 28.349523125 }, ounce: { dimension: "weight", factor: 28.349523125 }, ounces: { dimension: "weight", factor: 28.349523125 },
+      lb: { dimension: "weight", factor: 453.59237 }, lbs: { dimension: "weight", factor: 453.59237 }, pound: { dimension: "weight", factor: 453.59237 }, pounds: { dimension: "weight", factor: 453.59237 },
+      ml: { dimension: "volume", factor: 1 }, milliliter: { dimension: "volume", factor: 1 }, milliliters: { dimension: "volume", factor: 1 },
+      l: { dimension: "volume", factor: 1000 }, liter: { dimension: "volume", factor: 1000 }, liters: { dimension: "volume", factor: 1000 },
+      tsp: { dimension: "volume", factor: 4.92892159375 }, teaspoon: { dimension: "volume", factor: 4.92892159375 }, teaspoons: { dimension: "volume", factor: 4.92892159375 },
+      tbsp: { dimension: "volume", factor: 14.78676478125 }, tablespoon: { dimension: "volume", factor: 14.78676478125 }, tablespoons: { dimension: "volume", factor: 14.78676478125 },
+      cup: { dimension: "volume", factor: 236.5882365 }, cups: { dimension: "volume", factor: 236.5882365 },
+      "fl oz": { dimension: "volume", factor: 29.5735295625 }, floz: { dimension: "volume", factor: 29.5735295625 },
+      pint: { dimension: "volume", factor: 473.176473 }, qt: { dimension: "volume", factor: 946.352946 }, quart: { dimension: "volume", factor: 946.352946 },
       gallon: { dimension: "volume", factor: 3785.411784 },
-      gallons: { dimension: "volume", factor: 3785.411784 },
-      ea: { dimension: "count", factor: 1 },
-      each: { dimension: "count", factor: 1 },
-      item: { dimension: "count", factor: 1 },
-      items: { dimension: "count", factor: 1 },
-      clove: { dimension: "count", factor: 1 },
-      cloves: { dimension: "count", factor: 1 },
-      can: { dimension: "count", factor: 1 },
-      cans: { dimension: "count", factor: 1 },
-      bunch: { dimension: "count", factor: 1 },
-      bunches: { dimension: "count", factor: 1 },
-      slice: { dimension: "count", factor: 1 },
-      slices: { dimension: "count", factor: 1 },
-      sprig: { dimension: "count", factor: 1 },
-      sprigs: { dimension: "count", factor: 1 }
+      ea: { dimension: "count", factor: 1 }, each: { dimension: "count", factor: 1 }, item: { dimension: "count", factor: 1 }, items: { dimension: "count", factor: 1 },
+      clove: { dimension: "count", factor: 1 }, cloves: { dimension: "count", factor: 1 },
+      can: { dimension: "count", factor: 1 }, cans: { dimension: "count", factor: 1 },
+      bunch: { dimension: "count", factor: 1 }, bunches: { dimension: "count", factor: 1 },
+      slice: { dimension: "count", factor: 1 }, slices: { dimension: "count", factor: 1 },
+      head: { dimension: "count", factor: 1 }, heads: { dimension: "count", factor: 1 },
+      pinch: { dimension: "volume", factor: 0.3080576 }
     };
-    const starterRecipes = [
+
+    const sampleCatalog = [
+      { id: "chicken-breast", name: "Chicken breast", aliases: ["chicken breasts", "boneless skinless chicken breast", "boneless skinless chicken breasts", "chicken, breast", "diced chicken breast"], aisle: "Meat & Poultry", buyUnit: "lb", packSize: 2.5, packLabel: "2.5 lb pack", unitMap: {} },
+      { id: "ground-turkey", name: "Ground turkey", aliases: ["turkey"], aisle: "Meat & Poultry", buyUnit: "lb", packSize: 1, packLabel: "1 lb pack", unitMap: {} },
+      { id: "salmon", name: "Salmon fillet", aliases: ["salmon", "salmon fillets"], aisle: "Seafood", buyUnit: "lb", packSize: 1, packLabel: "1 lb pack", unitMap: {} },
+      { id: "onion", name: "Onion", aliases: ["onions", "yellow onion"], aisle: "Produce", buyUnit: "ea", packSize: 3, packLabel: "3-count bag", unitMap: { lb: 2 } },
+      { id: "garlic", name: "Garlic", aliases: ["garlic clove", "garlic cloves"], aisle: "Produce", buyUnit: "clove", packSize: 10, packLabel: "1 head", unitMap: { head: 10 } },
+      { id: "broccoli", name: "Broccoli", aliases: ["broccoli florets"], aisle: "Produce", buyUnit: "lb", packSize: 1, packLabel: "1 lb crown", unitMap: { cup: 0.2 } },
+      { id: "bell-pepper", name: "Bell pepper", aliases: ["bell peppers", "peppers"], aisle: "Produce", buyUnit: "ea", packSize: 3, packLabel: "3-count pack", unitMap: {} },
+      { id: "lemon", name: "Lemon", aliases: ["lemons"], aisle: "Produce", buyUnit: "ea", packSize: 4, packLabel: "4-count bag", unitMap: {} },
+      { id: "blueberries", name: "Blueberries", aliases: ["blueberry"], aisle: "Produce", buyUnit: "cup", packSize: 2, packLabel: "pint", unitMap: {} },
+      { id: "milk", name: "Milk", aliases: [], aisle: "Dairy", buyUnit: "cup", packSize: 4, packLabel: "quart", unitMap: {} },
+      { id: "butter", name: "Butter", aliases: [], aisle: "Dairy", buyUnit: "tbsp", packSize: 32, packLabel: "1 lb pack", unitMap: {} },
+      { id: "black-beans", name: "Black beans", aliases: ["canned black beans"], aisle: "Canned goods", buyUnit: "can", packSize: 1, packLabel: "15 oz can", unitMap: { oz: 1 / 15 } },
+      { id: "diced-tomatoes", name: "Diced tomatoes", aliases: ["canned tomatoes"], aisle: "Canned goods", buyUnit: "can", packSize: 1, packLabel: "14.5 oz can", unitMap: {} },
+      { id: "chicken-broth", name: "Chicken broth", aliases: ["broth"], aisle: "Canned goods", buyUnit: "fl oz", packSize: 32, packLabel: "32 oz carton", unitMap: {} },
+      { id: "rice", name: "Rice", aliases: ["jasmine rice", "white rice", "cooked rice"], aisle: "Grains & Rice", buyUnit: "cup", packSize: 4, packLabel: "2 lb bag", unitMap: { lb: 2.4 } },
+      { id: "rolled-oats", name: "Rolled oats", aliases: ["oats"], aisle: "Grains & Rice", buyUnit: "cup", packSize: 6, packLabel: "canister", unitMap: {} },
+      { id: "olive-oil", name: "Olive oil", aliases: [], aisle: "Oils & Condiments", buyUnit: "tbsp", packSize: 32, packLabel: "16 oz bottle", unitMap: {} },
+      { id: "lemon-juice", name: "Lemon juice", aliases: [], aisle: "Oils & Condiments", buyUnit: "tbsp", packSize: 16, packLabel: "8 oz bottle", unitMap: {} },
+      { id: "honey", name: "Honey", aliases: [], aisle: "Oils & Condiments", buyUnit: "tbsp", packSize: 16, packLabel: "bottle", unitMap: {} },
+      { id: "chia-seeds", name: "Chia seeds", aliases: ["chia"], aisle: "Oils & Condiments", buyUnit: "tbsp", packSize: 24, packLabel: "bag", unitMap: {} },
+      { id: "salt", name: "Salt", aliases: [], aisle: "Spices", buyUnit: "tsp", packSize: 48, packLabel: "jar", unitMap: {} },
+      { id: "dried-oregano", name: "Dried oregano", aliases: ["oregano"], aisle: "Spices", buyUnit: "tsp", packSize: 24, packLabel: "jar", unitMap: {} },
+      { id: "cumin", name: "Cumin", aliases: [], aisle: "Spices", buyUnit: "tsp", packSize: 24, packLabel: "jar", unitMap: {} },
+      { id: "chili-powder", name: "Chili powder", aliases: [], aisle: "Spices", buyUnit: "tsp", packSize: 24, packLabel: "jar", unitMap: {} },
+      { id: "garlic-powder", name: "Garlic powder", aliases: [], aisle: "Spices", buyUnit: "tsp", packSize: 24, packLabel: "jar", unitMap: {} }
+    ];
+
+    const sampleRecipes = [
       {
         id: "lemon-chicken", name: "Lemon herb chicken", servings: 4,
-        instructions: "1. Whisk together the olive oil, lemon juice, garlic, oregano, and a pinch of salt.\n2. Coat the chicken evenly and let it sit while the oven heats to 400°F (200°C).\n3. Bake until the thickest part reaches 165°F (74°C), about 20–25 minutes depending on thickness.\n4. Rest for 5 minutes, then portion into meal-prep containers.",
+        instructions: "Coat the chicken with oil, lemon, garlic, and oregano. Bake at 400°F until 165°F, then rest 5 minutes.",
         ingredients: [
           { quantity: 1.5, unit: "lb", name: "chicken breast" },
           { quantity: 2, unit: "tbsp", name: "olive oil" },
@@ -331,10 +352,10 @@
         ]
       },
       {
-        id: "roasted-veg", name: "Roasted veggie bowls", servings: 4,
-        instructions: "1. Heat the oven to 425°F (220°C). Toss the broccoli with olive oil, garlic powder, salt, and pepper.\n2. Roast for 18–22 minutes, turning once, until browned and tender.\n3. Cook or reheat the rice while the vegetables roast.\n4. Divide the rice and vegetables between bowls and portion with the prepared chicken.",
+        id: "veggie-bowls", name: "Roasted veggie bowls", servings: 4,
+        instructions: "Roast broccoli at 425°F. Serve over rice with sliced chicken.",
         ingredients: [
-          { quantity: 1, unit: "lb", name: "chicken breast" },
+          { quantity: 1, unit: "lb", name: "Chicken Breasts" },
           { quantity: 2, unit: "cup", name: "broccoli florets" },
           { quantity: 1, unit: "tbsp", name: "olive oil" },
           { quantity: 1, unit: "tsp", name: "garlic powder" },
@@ -343,7 +364,7 @@
       },
       {
         id: "overnight-oats", name: "Berry overnight oats", servings: 2,
-        instructions: "1. Stir the oats, milk, chia seeds, and honey together in a bowl or jar.\n2. Cover and refrigerate for at least 4 hours, preferably overnight.\n3. Add the blueberries before serving. Keep refrigerated.",
+        instructions: "Stir oats, milk, chia, and honey. Refrigerate overnight and top with blueberries.",
         ingredients: [
           { quantity: 1, unit: "cup", name: "rolled oats" },
           { quantity: 1, unit: "cup", name: "milk" },
@@ -351,192 +372,394 @@
           { quantity: 2, unit: "tbsp", name: "chia seeds" },
           { quantity: 1, unit: "tbsp", name: "honey" }
         ]
+      },
+      {
+        id: "turkey-chili", name: "Weeknight turkey chili", servings: 6,
+        instructions: "Brown turkey with onion and spices. Simmer with beans and tomatoes for 25 minutes.",
+        ingredients: [
+          { quantity: 1.5, unit: "lb", name: "ground turkey" },
+          { quantity: 1, unit: "ea", name: "onion" },
+          { quantity: 2, unit: "can", name: "black beans" },
+          { quantity: 1, unit: "can", name: "diced tomatoes" },
+          { quantity: 1, unit: "tbsp", name: "chili powder" },
+          { quantity: 1, unit: "tsp", name: "cumin" }
+        ]
+      },
+      {
+        id: "sheet-salmon", name: "Sheet-pan salmon", servings: 2,
+        instructions: "Roast salmon and broccoli with butter and lemon at 400°F for 12–14 minutes.",
+        ingredients: [
+          { quantity: 0.75, unit: "lb", name: "salmon fillet" },
+          { quantity: 1, unit: "tbsp", name: "butter" },
+          { quantity: 1, unit: "tbsp", name: "lemon juice" },
+          { quantity: 0.5, unit: "lb", name: "broccoli" },
+          { quantity: 0.25, unit: "tsp", name: "salt" }
+        ]
+      },
+      {
+        id: "fajita-bowls", name: "Chicken fajita bowls", servings: 4,
+        instructions: "Roast chicken, peppers, and onion at 425°F. Serve over rice.",
+        ingredients: [
+          { quantity: 1, unit: "lb", name: "boneless skinless chicken breasts" },
+          { quantity: 2, unit: "ea", name: "bell peppers" },
+          { quantity: 1, unit: "ea", name: "yellow onion" },
+          { quantity: 1, unit: "tbsp", name: "olive oil" },
+          { quantity: 1, unit: "tsp", name: "cumin" },
+          { quantity: 1.5, unit: "cup", name: "rice" }
+        ]
       }
     ];
 
-    let recipes = [];
+    const samplePlan = {
+      "lemon-chicken": { selected: true, servings: 8 },
+      "veggie-bowls": { selected: true, servings: 4 },
+      "overnight-oats": { selected: true, servings: 4 },
+      "turkey-chili": { selected: false, servings: 6 },
+      "sheet-salmon": { selected: false, servings: 2 },
+      "fajita-bowls": { selected: true, servings: 4 }
+    };
+
+    let state = null;
     let editingId = null;
-    let apiReady = false;
+    let savingRecipe = false;
     const $ = (selector) => document.querySelector(selector);
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
-    const formatNumber = (value, digits = 2) => {
-      const rounded = Number(value.toFixed(digits));
-      return rounded.toLocaleString(undefined, { maximumFractionDigits: digits });
-    };
 
-    function loadRecipes() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === null) return null;
-      const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed)) throw new Error("Saved recipe data must be a list.");
-      return parsed.map((recipe) => ({
-          ...recipe,
-          instructions: typeof recipe.instructions === "string"
-            ? recipe.instructions
-            : starterRecipes.find((starter) => starter.id === recipe.id)?.instructions || ""
-        }));
+    function formatNumber(value, digits = 2) {
+      if (!Number.isFinite(value)) return "—";
+      if (value > 0 && value < 0.01) return "< 0.01";
+      return Number(value.toFixed(digits)).toLocaleString(undefined, { maximumFractionDigits: digits });
+    }
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function uid(prefix) { return globalThis.crypto?.randomUUID?.() ?? `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+    function foldName(name) {
+      return String(name || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+    }
+    function singularizeWord(word) {
+      if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
+      if (word.endsWith("oes") && word.length > 4) return word.slice(0, -2);
+      if (/(ches|shes|sses|xes)$/.test(word)) return word.slice(0, -2);
+      if (word.endsWith("s") && !word.endsWith("ss") && word.length > 3) return word.slice(0, -1);
+      return word;
+    }
+    function normalizeIngredientName(name) {
+      return foldName(name).split(" ").filter((word) => word && !PREP_WORDS.has(word)).map(singularizeWord).join(" ");
+    }
+    function canonicalUnitKey(unit) {
+      return String(unit || "").trim().toLocaleLowerCase().replace(/\.+$/g, "").replace(/\s+/g, " ");
+    }
+    function unitInfo(unit) { return units[canonicalUnitKey(unit)] || null; }
+
+    function parseQuantity(raw) {
+      const text = String(raw || "").trim().replace(/,/g, "");
+      if (!text) return NaN;
+      const unicode = { "½": 0.5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": 0.25, "¾": 0.75, "⅛": 0.125 };
+      if (unicode[text] != null) return unicode[text];
+      const mixedUnicode = text.match(/^(\d+)\s*([½⅓⅔¼¾⅛])$/);
+      if (mixedUnicode) return Number(mixedUnicode[1]) + unicode[mixedUnicode[2]];
+      const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (mixed) return Number(mixed[3]) ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]) : NaN;
+      const fraction = text.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (fraction) return Number(fraction[2]) ? Number(fraction[1]) / Number(fraction[2]) : NaN;
+      const numeric = Number(text);
+      return Number.isFinite(numeric) ? numeric : NaN;
     }
 
-    function cloneStarterRecipes() {
-      return starterRecipes.map((recipe) => ({
-        ...recipe,
-        ingredients: recipe.ingredients.map((ingredient) => ({ ...ingredient }))
-      }));
-    }
-
-    function showStorageNotice(message, connected = false) {
-      const notice = $("#storage-notice");
-      notice.textContent = message;
-      notice.classList.toggle("connected", connected);
-    }
-
-    async function saveRecipes() {
-      let cacheError = "";
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
-      } catch (error) {
-        cacheError = error.message;
+    function splitLooseUnit(rest) {
+      const tokens = rest.trim().split(/\s+/);
+      if (tokens.length >= 2) {
+        const two = canonicalUnitKey(`${tokens[0]} ${tokens[1]}`);
+        if (units[two]) return { unit: two, name: tokens.slice(2).join(" ") };
       }
-
-      try {
-        const response = await fetch("/api/recipes", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(recipes)
-        });
-        if (!response.ok) {
-          const detail = await response.text();
-          throw new Error(detail || `HTTP ${response.status}`);
-        }
-        apiReady = true;
-        if (cacheError) {
-          showStorageNotice(`Saved to data/recipes.csv, but the browser recovery cache failed: ${cacheError}.`, true);
-        } else {
-          showStorageNotice("Connected. Recipes are saved in data/recipes.csv.", true);
-        }
-        return true;
-      } catch (error) {
-        apiReady = false;
-        const cacheMessage = cacheError
-          ? ` Browser cache also failed: ${cacheError}.`
-          : " The latest copy is only in this browser's cache.";
-        showStorageNotice(`Couldn't save to data/recipes.csv: ${error.message}.${cacheMessage} Restart the Java app connection and save again.`);
-        return false;
-      }
+      const one = canonicalUnitKey(tokens[0] || "");
+      if (units[one]) return { unit: one, name: tokens.slice(1).join(" ") };
+      return null;
     }
 
-    async function initializeRecipes() {
-      try {
-        const response = await fetch("/api/recipes");
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const snapshot = await response.json();
-        if (!snapshot || typeof snapshot.initialized !== "boolean" || !Array.isArray(snapshot.recipes)) {
-          throw new Error("The Java backend returned an invalid recipe response.");
-        }
-        let previousRecipes;
-        try {
-          previousRecipes = loadRecipes();
-        } catch (error) {
-          showStorageNotice(`Couldn't read the previous browser recipe cache: ${error.message}.`);
-        }
-        if (snapshot.initialized) {
-          const merged = new Map(snapshot.recipes.map((recipe) => [recipe.id, recipe]));
-          previousRecipes?.forEach((recipe) => merged.set(recipe.id, recipe));
-          recipes = [...merged.values()];
-          if (JSON.stringify(recipes) !== JSON.stringify(snapshot.recipes)) {
-            await saveRecipes();
-          } else {
-            apiReady = true;
-          }
-        } else {
-          recipes = previousRecipes?.length ? previousRecipes : cloneStarterRecipes();
-          await saveRecipes();
-        }
-        if (!$("#storage-notice").textContent) {
-          showStorageNotice("Connected. Recipes are saved in data/recipes.csv.", true);
-        }
-      } catch (error) {
-        apiReady = false;
-        try {
-          recipes = loadRecipes() || cloneStarterRecipes();
-        } catch (cacheError) {
-          recipes = cloneStarterRecipes();
-          showStorageNotice(`Java backend is unavailable (${error.message}), and the browser cache could not be read (${cacheError.message}). Changes will not be permanent until the backend is connected.`);
-        }
-        if (!$("#storage-notice").textContent) {
-          showStorageNotice(`Java backend unavailable (${error.message}). Showing the browser cache; edits will not reach the CSV until the app reconnects.`);
-        }
+    function parseIngredientLine(line, index) {
+      const trimmed = line.trim();
+      let quantityText = "", unitText = "", name = "";
+      if (trimmed.includes("|")) {
+        const parts = trimmed.split("|").map((part) => part.trim());
+        if (parts.length !== 3) throw new Error(`Line ${index + 1}: use quantity | unit | ingredient.`);
+        [quantityText, unitText, name] = parts;
+      } else {
+        const qtyMatch = trimmed.match(/^((?:\d+\s+)?\d+\s*\/\s*\d+|\d+\s*[½⅓⅔¼¾⅛]|[½⅓⅔¼¾⅛]|\d+(?:\.\d+)?)\s+(.+)$/);
+        if (!qtyMatch) throw new Error(`Line ${index + 1}: start with a quantity, then a unit and ingredient.`);
+        quantityText = qtyMatch[1];
+        const unitMatch = splitLooseUnit(qtyMatch[2]);
+        if (!unitMatch) throw new Error(`Line ${index + 1}: unit is missing or unsupported.`);
+        unitText = unitMatch.unit;
+        name = unitMatch.name;
       }
-      render();
+      const quantity = parseQuantity(quantityText);
+      const unit = canonicalUnitKey(unitText);
+      if (!Number.isFinite(quantity) || quantity <= 0) throw new Error(`Line ${index + 1}: quantity must be a number greater than zero.`);
+      if (quantity > MAX_QTY) throw new Error(`Line ${index + 1}: quantity is too large.`);
+      if (!units[unit]) throw new Error(`Line ${index + 1}: “${unitText}” is not a supported unit.`);
+      if (!name) throw new Error(`Line ${index + 1}: ingredient name is required.`);
+      return { quantity, unit, name: name.trim() };
     }
 
-    function validateBackup(data) {
-      if (!data || data.format !== "gather-recipe-backup" || data.version !== 1 || !Array.isArray(data.recipes)) {
-        throw new Error("This file is not a supported Gather recipe backup.");
-      }
-      return data.recipes.map((recipe, index) => {
-        const label = `Recipe ${index + 1}`;
-        if (!recipe || typeof recipe !== "object") throw new Error(`${label} is invalid.`);
-        if (typeof recipe.id !== "string" || !recipe.id.trim()) throw new Error(`${label} is missing its recipe ID.`);
-        if (typeof recipe.name !== "string" || !recipe.name.trim() || recipe.name.length > 80) throw new Error(`${label} needs a name of 1–80 characters.`);
-        if (!Number.isInteger(recipe.servings) || recipe.servings < 1 || recipe.servings > 1000) throw new Error(`${label} has an invalid serving count.`);
-        if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) throw new Error(`${label} needs at least one ingredient.`);
-        const ingredients = recipe.ingredients.map((ingredient, ingredientIndex) => {
-          if (!ingredient || typeof ingredient !== "object") throw new Error(`${label}, ingredient ${ingredientIndex + 1} is invalid.`);
-          const unit = typeof ingredient.unit === "string" ? ingredient.unit.trim().toLocaleLowerCase() : "";
-          if (!Number.isFinite(ingredient.quantity) || ingredient.quantity <= 0) throw new Error(`${label}, ingredient ${ingredientIndex + 1} has an invalid quantity.`);
-          if (!units[unit]) throw new Error(`${label}, ingredient ${ingredientIndex + 1} uses an unsupported unit.`);
-          if (typeof ingredient.name !== "string" || !ingredient.name.trim()) throw new Error(`${label}, ingredient ${ingredientIndex + 1} needs a name.`);
-          return { quantity: ingredient.quantity, unit, name: ingredient.name.trim() };
-        });
-        return {
-          id: recipe.id.trim(),
-          name: recipe.name.trim(),
-          servings: recipe.servings,
-          ingredients,
-          instructions: typeof recipe.instructions === "string" ? recipe.instructions : ""
-        };
+    function parseIngredients(text) {
+      const lines = String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      if (!lines.length) throw new Error("Add at least one ingredient.");
+      return lines.map((line, index) => parseIngredientLine(line, index));
+    }
+
+    function sampleState() {
+      const recipes = clone(sampleRecipes);
+      const plan = {};
+      recipes.forEach((recipe) => {
+        plan[recipe.id] = clone(samplePlan[recipe.id] || { selected: false, servings: recipe.servings });
       });
+      return { version: 2, recipes, catalog: clone(sampleCatalog), plan, checkedItems: {} };
     }
 
-    function render() {
-      renderPlanner();
-      renderRecipeCards();
-      calculatePlan();
+    function showNotice(message, ok = false) {
+      const notice = $("#storage-notice");
+      notice.textContent = message || "";
+      notice.classList.toggle("connected", Boolean(ok && message));
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch (error) { showNotice(`Couldn't save in this browser: ${error.message}.`); return false; }
+    }
+
+    function sanitizeRecipe(recipe, index, usedIds) {
+      if (!recipe || typeof recipe !== "object") throw new Error(`Recipe ${index + 1} is invalid.`);
+      let id = typeof recipe.id === "string" && recipe.id.trim() ? recipe.id.trim() : uid("recipe");
+      if (usedIds.has(id)) id = uid("recipe");
+      usedIds.add(id);
+      const name = typeof recipe.name === "string" ? recipe.name.trim() : "";
+      if (!name || name.length > 80) throw new Error(`Recipe ${index + 1} needs a name of 1–80 characters.`);
+      const servings = Number(recipe.servings);
+      if (!Number.isInteger(servings) || servings < 1 || servings > 1000) throw new Error(`${name} has an invalid serving count.`);
+      if (!Array.isArray(recipe.ingredients) || !recipe.ingredients.length) throw new Error(`${name} needs at least one ingredient.`);
+      const ingredients = recipe.ingredients.map((ingredient, ingredientIndex) => {
+        const quantity = Number(ingredient?.quantity);
+        const unit = canonicalUnitKey(ingredient?.unit);
+        const ingredientName = typeof ingredient?.name === "string" ? ingredient.name.trim() : "";
+        if (!Number.isFinite(quantity) || quantity <= 0 || quantity > MAX_QTY) throw new Error(`${name}, ingredient ${ingredientIndex + 1} has an invalid quantity.`);
+        if (!units[unit]) throw new Error(`${name}, ingredient ${ingredientIndex + 1} uses an unsupported unit.`);
+        if (!ingredientName) throw new Error(`${name}, ingredient ${ingredientIndex + 1} needs a name.`);
+        return { quantity, unit, name: ingredientName };
+      });
+      return { id, name, servings, ingredients, instructions: typeof recipe.instructions === "string" ? recipe.instructions : "" };
+    }
+
+    function sanitizeCatalogItem(item, index, usedIds) {
+      if (!item || typeof item !== "object") throw new Error(`Catalog item ${index + 1} is invalid.`);
+      let id = typeof item.id === "string" && item.id.trim() ? item.id.trim() : uid("ing");
+      if (usedIds.has(id)) id = uid("ing");
+      usedIds.add(id);
+      const name = typeof item.name === "string" ? item.name.trim() : "";
+      if (!name) throw new Error(`Catalog item ${index + 1} needs a name.`);
+      const buyUnit = canonicalUnitKey(item.buyUnit || "ea");
+      return {
+        id, name,
+        aliases: Array.isArray(item.aliases) ? item.aliases.map((alias) => String(alias).trim()).filter(Boolean) : [],
+        aisle: typeof item.aisle === "string" && item.aisle.trim() ? item.aisle.trim() : "Other",
+        buyUnit: units[buyUnit] ? buyUnit : "ea",
+        packSize: Number(item.packSize) > 0 ? Number(item.packSize) : 1,
+        packLabel: typeof item.packLabel === "string" && item.packLabel.trim() ? item.packLabel.trim() : "1 pack",
+        unitMap: item.unitMap && typeof item.unitMap === "object" ? item.unitMap : {}
+      };
+    }
+
+    function sanitizeState(raw) {
+      if (!raw || typeof raw !== "object") throw new Error("Saved data is not an object.");
+      const usedRecipeIds = new Set();
+      const recipes = (Array.isArray(raw.recipes) ? raw.recipes : []).map((recipe, index) => sanitizeRecipe(recipe, index, usedRecipeIds));
+      const usedCatalogIds = new Set();
+      const catalog = (Array.isArray(raw.catalog) ? raw.catalog : clone(sampleCatalog)).map((item, index) => sanitizeCatalogItem(item, index, usedCatalogIds));
+      const plan = {};
+      recipes.forEach((recipe) => {
+        const saved = raw.plan?.[recipe.id] || {};
+        let servings = Number(saved.servings);
+        if (!Number.isInteger(servings) || servings < 1 || servings > 1000) servings = recipe.servings;
+        plan[recipe.id] = { selected: Boolean(saved.selected), servings };
+      });
+      return { version: 2, recipes, catalog, plan, checkedItems: raw.checkedItems && typeof raw.checkedItems === "object" ? raw.checkedItems : {} };
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === null) return { state: sampleState(), notice: "Sample week loaded. Your plan and recipes stay in this browser.", ok: true };
+      try { return { state: sanitizeState(JSON.parse(saved)), notice: "", ok: true }; }
+      catch (error) { return { state: sampleState(), notice: `Saved data could not be read (${error.message}). Restored the sample week.`, ok: false }; }
+    }
+
+    function resolveIngredient(name) {
+      const needle = normalizeIngredientName(name);
+      const folded = foldName(name);
+      return state.catalog.find((item) => {
+        const keys = [item.name, ...(item.aliases || [])];
+        return keys.some((key) => normalizeIngredientName(key) === needle || foldName(key) === folded);
+      }) || null;
+    }
+
+    function convertToBuyUnit(quantity, unit, item) {
+      const unitKey = canonicalUnitKey(unit);
+      if (!item) return null;
+      if (item.unitMap && item.unitMap[unitKey] != null) return quantity * Number(item.unitMap[unitKey]);
+      const from = unitInfo(unitKey);
+      const to = unitInfo(item.buyUnit);
+      if (!from || !to) return null;
+      if (from.dimension === to.dimension && from.dimension !== "count") return quantity * from.factor / to.factor;
+      if (from.dimension === "count" && to.dimension === "count") {
+        const fromCount = ["ea", "each", "item", "items"].includes(unitKey) ? "ea" : unitKey.replace(/s$/, "");
+        const toCount = ["ea", "each", "item", "items"].includes(item.buyUnit) ? "ea" : String(item.buyUnit).replace(/s$/, "");
+        if (fromCount === toCount) return quantity;
+      }
+      return null;
+    }
+
+    function formatAmount(amount, unit) {
+      const unitKey = canonicalUnitKey(unit);
+      const info = unitInfo(unitKey);
+      if (info?.dimension === "weight") {
+        const ounces = amount * info.factor / units.oz.factor;
+        return ounces >= 16 ? `${formatNumber(ounces / 16)} lb` : `${formatNumber(ounces)} oz`;
+      }
+      if (info?.dimension === "volume") {
+        if (["tsp", "tbsp", "cup", "cups", "fl oz", "floz"].includes(unitKey)) {
+          const label = unitKey === "cup" || unitKey === "cups" ? (Math.abs(amount - 1) < 0.001 ? "cup" : "cups") : (unitKey === "floz" ? "fl oz" : unitKey);
+          return `${formatNumber(amount)} ${label}`;
+        }
+        const ml = amount * info.factor;
+        const tsp = ml / units.tsp.factor;
+        if (tsp < 3) return `${formatNumber(tsp)} tsp`;
+        if (tsp < 12) return `${formatNumber(ml / units.tbsp.factor)} tbsp`;
+        if (ml < units.cup.factor) return `${formatNumber(ml / units["fl oz"].factor)} fl oz`;
+        return `${formatNumber(ml / units.cup.factor)} cups`;
+      }
+      if (["ea", "each", "item", "items"].includes(unitKey)) return `${formatNumber(amount)} each`;
+      const singular = unitKey.replace(/s$/, "") || unitKey;
+      return `${formatNumber(amount)} ${Math.abs(amount - 1) < 0.001 ? singular : `${singular}s`}`;
+    }
+
+    function selectedMeals() {
+      return state.recipes.map((recipe) => {
+        const plan = state.plan[recipe.id] || { selected: false, servings: recipe.servings };
+        return { recipe, selected: Boolean(plan.selected), servings: Number(plan.servings) };
+      }).filter((item) => item.selected);
+    }
+
+    function collectPlan() {
+      const selection = selectedMeals();
+      const totals = new Map();
+      const warnings = [];
+      selection.forEach((entry) => {
+        if (!Number.isInteger(entry.servings) || entry.servings < 1 || entry.servings > 1000) {
+          warnings.push(`${entry.recipe.name} needs a whole serving count from 1 to 1000.`);
+          return;
+        }
+        const scale = entry.servings / entry.recipe.servings;
+        entry.recipe.ingredients.forEach((ingredient) => {
+          const item = resolveIngredient(ingredient.name) || {
+            id: `free:${normalizeIngredientName(ingredient.name)}`,
+            name: ingredient.name, aisle: "Other", buyUnit: ingredient.unit, packSize: 1, packLabel: ingredient.unit, unitMap: {}
+          };
+          const converted = convertToBuyUnit(ingredient.quantity * scale, ingredient.unit, item);
+          if (!totals.has(item.id)) totals.set(item.id, { item, exact: 0, allocations: [] });
+          const total = totals.get(item.id);
+          if (converted != null) total.exact += converted;
+          total.allocations.push({ recipeName: entry.recipe.name, amount: ingredient.quantity * scale, unit: ingredient.unit });
+        });
+      });
+      const lines = [...totals.values()].map((total) => {
+        const packs = total.exact > 0 ? Math.ceil((total.exact - 1e-9) / (total.item.packSize || 1)) : 0;
+        return { ...total, packs };
+      }).sort((a, b) => {
+        const aisle = AISLE_ORDER.indexOf(a.item.aisle) - AISLE_ORDER.indexOf(b.item.aisle);
+        return aisle || a.item.name.localeCompare(b.item.name);
+      });
+      return { selection, lines, warnings, servings: selection.reduce((sum, item) => sum + (Number.isInteger(item.servings) ? item.servings : 0), 0) };
+    }
+
+    function renderStats(plan) {
+      $("#plan-stats").innerHTML = `
+        <div class="stat"><div class="label">Meals planned</div><div class="value">${plan.selection.length}</div></div>
+        <div class="stat"><div class="label">Total servings</div><div class="value" data-testid="total-servings">${plan.servings}</div></div>
+        <div class="stat"><div class="label">Shopping lines</div><div class="value" data-testid="shopping-lines">${plan.lines.length}</div></div>`;
     }
 
     function renderPlanner() {
       const container = $("#planner-recipes");
-      if (recipes.length === 0) {
+      if (!state.recipes.length) {
         container.innerHTML = '<div class="empty-state">Your recipe box is empty. Add a recipe to start planning.</div>';
         return;
       }
-      container.innerHTML = recipes.map((recipe) => `
-        <label class="recipe-row">
-          <input class="recipe-check" type="checkbox" data-recipe-id="${escapeHtml(recipe.id)}" aria-label="Select ${escapeHtml(recipe.name)}">
-          <span>
-            <span class="recipe-title">${escapeHtml(recipe.name)}</span>
-            <span class="recipe-meta">${recipe.ingredients.length} ingredients · serves ${recipe.servings}</span>
-          </span>
-          <span class="recipe-tag">${escapeHtml(recipe.ingredients[0]?.name || "Recipe")}</span>
-          <span class="servings-field">Servings <input class="servings-input" type="number" min="1" max="1000" step="1" value="${recipe.servings}" data-servings-id="${escapeHtml(recipe.id)}" aria-label="Planned servings for ${escapeHtml(recipe.name)}"></span>
-        </label>`).join("");
+      container.innerHTML = state.recipes.map((recipe) => {
+        const plan = state.plan[recipe.id] || { selected: false, servings: recipe.servings };
+        return `
+          <div class="recipe-row">
+            <input class="recipe-check" type="checkbox" data-recipe-id="${escapeHtml(recipe.id)}" ${plan.selected ? "checked" : ""} aria-label="Select ${escapeHtml(recipe.name)}">
+            <span>
+              <span class="recipe-title">${escapeHtml(recipe.name)}</span>
+              <span class="recipe-meta">${recipe.ingredients.length} ingredients · recipe serves ${recipe.servings}</span>
+            </span>
+            <label class="servings-field">Servings
+              <input class="servings-input" type="number" min="1" max="1000" step="1" value="${escapeHtml(plan.servings)}" data-servings-id="${escapeHtml(recipe.id)}" aria-label="Planned servings for ${escapeHtml(recipe.name)}">
+            </label>
+          </div>`;
+      }).join("");
+    }
+
+    function renderShopping(plan) {
+      const root = $("#shopping-list");
+      if (!plan.selection.length) {
+        root.innerHTML = '<div class="empty-state">Check a few meals to build this week’s shopping list.</div>';
+        return;
+      }
+      const groups = new Map();
+      plan.lines.forEach((line) => {
+        if (!groups.has(line.item.aisle)) groups.set(line.item.aisle, []);
+        groups.get(line.item.aisle).push(line);
+      });
+      root.innerHTML = [...groups.entries()].map(([aisle, lines]) => `
+        <section class="aisle-block">
+          <h3 class="aisle-title">${escapeHtml(aisle)}</h3>
+          ${lines.map((line) => `
+            <label class="shop-item ${state.checkedItems[line.item.id] ? "checked-row" : ""}" data-ingredient-id="${escapeHtml(line.item.id)}">
+              <input class="shop-check" type="checkbox" data-check-id="${escapeHtml(line.item.id)}" ${state.checkedItems[line.item.id] ? "checked" : ""}>
+              <span>
+                <span class="shop-name">${escapeHtml(line.item.name)}</span>
+                <span class="shop-detail">Need ${escapeHtml(formatAmount(line.exact, line.item.buyUnit))} · pack hint: ${line.packs} × ${escapeHtml(line.item.packLabel)}</span>
+              </span>
+              <span class="shop-amount">${escapeHtml(formatAmount(line.exact, line.item.buyUnit))}</span>
+            </label>`).join("")}
+        </section>`).join("");
+    }
+
+    function renderPrep(plan) {
+      const root = $("#prep-plan");
+      if (!plan.selection.length) {
+        root.innerHTML = '<div class="empty-state">Scaled portions appear after you pick meals.</div>';
+        return;
+      }
+      root.innerHTML = plan.lines.map((line) => `
+        <article class="portion-card">
+          <div class="portion-heading"><span>${escapeHtml(line.item.name)}</span><span>${escapeHtml(formatAmount(line.exact, line.item.buyUnit))}</span></div>
+          ${line.allocations.map((allocation) => `<div class="portion-line"><span>${escapeHtml(allocation.recipeName)}</span><strong>${escapeHtml(formatAmount(allocation.amount, allocation.unit))}</strong></div>`).join("")}
+        </article>`).join("");
     }
 
     function renderRecipeCards() {
       const container = $("#recipe-cards");
-      if (recipes.length === 0) {
-        container.innerHTML = '<div class="empty-state">No recipes yet. Add your first recipe to build your recipe box.</div>';
+      if (!state.recipes.length) {
+        container.innerHTML = '<div class="empty-state">No recipes yet. Add the first meal you want to cook this week.</div>';
         return;
       }
-      container.innerHTML = recipes.map((recipe) => `
+      container.innerHTML = state.recipes.map((recipe) => `
         <article class="recipe-card">
           <h3>${escapeHtml(recipe.name)}</h3>
-          <p class="card-meta">Makes ${recipe.servings} servings · ${recipe.ingredients.length} ingredients</p>
+          <p class="card-meta">Makes ${recipe.servings} · ${recipe.ingredients.length} ingredients</p>
           <p class="ingredient-preview">${recipe.ingredients.map((item) => `${formatNumber(item.quantity)} ${escapeHtml(item.unit)} ${escapeHtml(item.name)}`).join("<br>")}</p>
-          <p class="card-meta">${recipe.instructions?.trim() ? "Instructions saved" : "No instructions yet"}</p>
           <div class="recipe-card-actions">
             <button class="button secondary small" type="button" data-edit-id="${escapeHtml(recipe.id)}">Edit</button>
             <button class="button danger small" type="button" data-delete-id="${escapeHtml(recipe.id)}">Delete</button>
@@ -544,168 +767,51 @@
         </article>`).join("");
     }
 
-    function selectedRecipes() {
-      return [...document.querySelectorAll(".recipe-check:checked")].map((checkbox) => {
-        const recipe = recipes.find((item) => item.id === checkbox.dataset.recipeId);
-        const input = document.querySelector(`[data-servings-id="${CSS.escape(checkbox.dataset.recipeId)}"]`);
-        const servings = Math.max(1, Math.min(1000, Number(input?.value) || recipe.servings));
-        return { recipe, servings };
-      }).filter((item) => item.recipe);
+    function renderCatalog() {
+      $("#catalog-body").innerHTML = state.catalog.map((item) => `
+        <tr data-catalog-id="${escapeHtml(item.id)}">
+          <td><input data-field="name" value="${escapeHtml(item.name)}"></td>
+          <td><input data-field="aliases" value="${escapeHtml((item.aliases || []).join(", "))}"></td>
+          <td><select data-field="aisle">${AISLE_ORDER.map((aisle) => `<option ${aisle === item.aisle ? "selected" : ""}>${escapeHtml(aisle)}</option>`).join("")}</select></td>
+          <td><input data-field="buyUnit" value="${escapeHtml(item.buyUnit)}"></td>
+          <td><input data-field="packSize" type="number" min="0.01" step="0.01" value="${escapeHtml(item.packSize)}"></td>
+          <td><button class="button danger small" type="button" data-delete-catalog="${escapeHtml(item.id)}">Remove</button></td>
+        </tr>`).join("");
     }
 
-    function canonicalName(name) {
-      return name.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    function renderResults() {
+      const plan = collectPlan();
+      renderStats(plan);
+      renderShopping(plan);
+      renderPrep(plan);
+      $("#selection-summary").innerHTML = plan.selection.length
+        ? `<strong>${plan.selection.length}</strong> meals · <strong>${plan.servings}</strong> servings · <strong>${plan.lines.length}</strong> shopping lines`
+        : "Select meals to build this week’s list.";
+      if (plan.warnings.length) showNotice(plan.warnings.join(" "));
+      return plan;
     }
 
-    function canonicalUnit(unit) {
-      const normalized = unit.toLocaleLowerCase();
-      if (units[normalized].dimension !== "count") return units[normalized].dimension;
-      if (["ea", "each", "item", "items"].includes(normalized)) return "ea";
-      if (["clove", "cloves"].includes(normalized)) return "clove";
-      if (["can", "cans"].includes(normalized)) return "can";
-      if (["bunch", "bunches"].includes(normalized)) return "bunch";
-      if (["slice", "slices"].includes(normalized)) return "slice";
-      if (["sprig", "sprigs"].includes(normalized)) return "sprig";
-      return normalized;
+    function render() {
+      renderPlanner();
+      renderRecipeCards();
+      renderCatalog();
+      renderResults();
     }
 
-    function collectTotals(selection) {
-      const totals = new Map();
-      selection.forEach(({ recipe, servings }) => {
-        const scale = servings / recipe.servings;
-        recipe.ingredients.forEach((ingredient) => {
-          const unit = units[ingredient.unit.toLocaleLowerCase()];
-          if (!unit) return;
-          const key = `${canonicalName(ingredient.name)}|${canonicalUnit(ingredient.unit)}`;
-          if (!totals.has(key)) {
-            totals.set(key, {
-              name: ingredient.name.trim(),
-              dimension: unit.dimension,
-              baseTotal: 0,
-              unitLabel: ingredient.unit,
-              allocations: []
-            });
+    function updatePlanFromDom() {
+      state.recipes.forEach((recipe) => {
+        const check = document.querySelector(`[data-recipe-id="${CSS.escape(recipe.id)}"]`);
+        const servingsInput = document.querySelector(`[data-servings-id="${CSS.escape(recipe.id)}"]`);
+        if (!state.plan[recipe.id]) state.plan[recipe.id] = { selected: false, servings: recipe.servings };
+        if (check) state.plan[recipe.id].selected = check.checked;
+        if (servingsInput) {
+          const value = Number(servingsInput.value);
+          if (!Number.isInteger(value) || value < 1 || value > 1000) servingsInput.setCustomValidity("Enter a whole number from 1 to 1000.");
+          else {
+            servingsInput.setCustomValidity("");
+            state.plan[recipe.id].servings = value;
           }
-          const total = totals.get(key);
-          const amount = ingredient.quantity * scale;
-          total.baseTotal += amount * unit.factor;
-          total.allocations.push({ recipeName: recipe.name, amount, unit: ingredient.unit, factor: unit.factor });
-        });
-      });
-      return [...totals.values()].sort((a, b) => a.name.localeCompare(b.name) || a.dimension.localeCompare(b.dimension));
-    }
-
-    function formatTotal(total) {
-      if (total.dimension === "weight") {
-        const ounces = total.baseTotal / units.oz.factor;
-        if (ounces >= 16) return `${formatNumber(ounces / 16)} lb (${formatNumber(ounces)} oz)`;
-        return `${formatNumber(ounces)} oz (${formatNumber(ounces / 16, 3)} lb)`;
-      }
-      if (total.dimension === "volume") {
-        const cups = total.baseTotal / units.cup.factor;
-        const fluidOunces = total.baseTotal / units["fl oz"].factor;
-        if (cups >= 1) return `${formatNumber(cups)} cup${cups >= 1.01 ? "s" : ""} (${formatNumber(fluidOunces)} fl oz)`;
-        const teaspoons = total.baseTotal / units.tsp.factor;
-        return `${formatNumber(fluidOunces)} fl oz (${formatNumber(teaspoons)} tsp)`;
-      }
-      return formatCount(total.baseTotal, total.unitLabel);
-    }
-
-    function formatCount(quantity, unit) {
-      const canonical = canonicalUnit(unit);
-      const singular = { ea: "each", clove: "clove", can: "can", bunch: "bunch", slice: "slice", sprig: "sprig" }[canonical] || unit;
-      const plural = canonical === "ea" ? singular : `${singular}s`;
-      return `${formatNumber(quantity)} ${Math.abs(quantity - 1) < 0.0000001 ? singular : plural}`;
-    }
-
-    function formatAllocation(allocation, dimension) {
-      const base = allocation.amount * allocation.factor;
-      if (dimension === "weight") {
-        const ounces = base / units.oz.factor;
-        if (ounces >= 16) return `${formatNumber(ounces / 16)} lb (${formatNumber(ounces)} oz)`;
-        return `${formatNumber(ounces)} oz`;
-      }
-      if (dimension === "volume") {
-        const cups = base / units.cup.factor;
-        const fluidOunces = base / units["fl oz"].factor;
-        if (cups >= 1) return `${formatNumber(cups)} cup${cups >= 1.01 ? "s" : ""} (${formatNumber(fluidOunces)} fl oz)`;
-        return `${formatNumber(fluidOunces)} fl oz`;
-      }
-      return formatCount(allocation.amount, allocation.unit);
-    }
-
-    function renderRecipePrintouts(selection) {
-      const container = $("#recipe-printouts");
-      container.innerHTML = selection.map(({ recipe, servings }) => {
-        const scale = 1 / recipe.servings;
-        const ingredients = recipe.ingredients.map((ingredient) => {
-          const quantity = ingredient.quantity * scale;
-          const unit = units[ingredient.unit.toLocaleLowerCase()];
-          const formatted = unit?.dimension === "count"
-            ? formatCount(quantity, ingredient.unit)
-            : `${formatNumber(quantity)} ${ingredient.unit}`;
-          return `<li>${escapeHtml(formatted)} ${escapeHtml(ingredient.name)}</li>`;
-        }).join("");
-        const instructions = (recipe.instructions || "").trim();
-        const instructionMarkup = instructions
-          ? escapeHtml(instructions).split(/\r?\n/).map((line) => `<p>${line || "&nbsp;"}</p>`).join("")
-          : '<p class="recipe-print-placeholder">No instructions have been added for this recipe yet.</p>';
-        return `
-          <article class="recipe-instruction-page">
-            <h2>${escapeHtml(recipe.name)}</h2>
-            <p class="recipe-print-meta">Reference recipe · 1 serving</p>
-            <p class="notice">Ingredient amounts on this page are for one serving. Check the bulk prep plan for the actual quantities for your selected serving count (${servings}). Instructions are printed as written.</p>
-            <section class="recipe-print-section">
-              <h3>Ingredients</h3>
-              <ul class="recipe-print-ingredients">${ingredients}</ul>
-            </section>
-            <section class="recipe-print-section">
-              <h3>Instructions</h3>
-              <div class="recipe-print-instructions">${instructionMarkup}</div>
-            </section>
-          </article>`;
-      }).join("");
-    }
-
-    function calculatePlan() {
-      const selection = selectedRecipes();
-      const shopping = $("#shopping-list");
-      const prep = $("#prep-plan");
-      $("#selection-summary").innerHTML = selection.length
-        ? `<strong>${selection.length}</strong> recipe${selection.length === 1 ? "" : "s"} selected · <strong>${selection.reduce((sum, item) => sum + item.servings, 0)}</strong> total servings`
-        : "Select recipes above to build your plan.";
-      if (selection.length === 0) {
-        shopping.innerHTML = '<div class="empty-state">Your combined ingredients will appear here.</div>';
-        prep.innerHTML = '<div class="empty-state">Your portion-by-recipe breakdown will appear here.</div>';
-        $("#recipe-printouts").innerHTML = "";
-        return;
-      }
-      renderRecipePrintouts(selection);
-      const totals = collectTotals(selection);
-      shopping.innerHTML = totals.length ? totals.map((total) => `
-        <div class="result-item">
-          <div><div class="result-name">${escapeHtml(total.name)}</div><div class="result-detail">${total.allocations.length} recipe portion${total.allocations.length === 1 ? "" : "s"} · ${escapeHtml(total.dimension)}</div></div>
-          <div class="result-amount">${formatTotal(total)}</div>
-        </div>`).join("") : '<div class="empty-state">No supported ingredients found in the selected recipes.</div>';
-      prep.innerHTML = totals.map((total) => `
-        <article class="portion-card">
-          <div class="portion-heading"><span>${escapeHtml(total.name)}</span><span>Buy ${formatTotal(total)}</span></div>
-          ${total.allocations.map((allocation) => `<div class="portion-line"><span>${escapeHtml(allocation.recipeName)}</span><strong>${formatAllocation(allocation, total.dimension)}</strong></div>`).join("")}
-        </article>`).join("");
-    }
-
-    function parseIngredients(text) {
-      const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-      if (lines.length === 0) throw new Error("Add at least one ingredient.");
-      return lines.map((line, index) => {
-        const parts = line.split("|").map((part) => part.trim());
-        if (parts.length !== 3) throw new Error(`Line ${index + 1}: use quantity | unit | ingredient.`);
-        const quantity = Number(parts[0]);
-        const unit = parts[1].toLocaleLowerCase();
-        if (!Number.isFinite(quantity) || quantity <= 0) throw new Error(`Line ${index + 1}: quantity must be greater than zero.`);
-        if (!units[unit]) throw new Error(`Line ${index + 1}: “${parts[1]}” is not a supported unit.`);
-        if (!parts[2]) throw new Error(`Line ${index + 1}: ingredient name is required.`);
-        return { quantity, unit, name: parts[2] };
+        }
       });
     }
 
@@ -715,134 +821,154 @@
       $("#save-recipe").textContent = recipe ? "Save changes" : "Save recipe";
       $("#recipe-name").value = recipe?.name || "";
       $("#recipe-servings").value = recipe?.servings || 4;
-      $("#recipe-ingredients").value = recipe
-        ? recipe.ingredients.map((item) => `${item.quantity} | ${item.unit} | ${item.name}`).join("\n")
-        : "";
+      $("#recipe-ingredients").value = recipe ? recipe.ingredients.map((item) => `${item.quantity} | ${item.unit} | ${item.name}`).join("\n") : "";
       $("#recipe-instructions").value = recipe?.instructions || "";
+      $("#recipe-form-error").textContent = "";
       $("#recipe-form-panel").hidden = false;
       $("#recipe-name").focus();
     }
 
     const pageCopy = {
-      "planner-page": ["Plan your week", "Choose recipes, set servings, and let your shopping list add it all up."],
-      "recipes-page": ["Your recipe box", "Keep your go-to meals together and ready to plan."],
-      "guide-page": ["A note on measurements", "Clear, consistent quantities—without guessing at ingredient density."]
+      "planner-page": ["Plan your week", "Pick meals, scale servings, and get one shopping list that actually combines chicken breast with chicken breasts."],
+      "recipes-page": ["Your recipe box", "Keep the meals you cook, with forgiving ingredient entry and backups."],
+      "catalog-page": ["Ingredient catalog", "Canonical names and aliases so shopping totals stay consolidated."],
+      "guide-page": ["How Gather works at home", "A calm personal planner for recipes, servings, and one store list."]
     };
+
     document.querySelectorAll(".nav-item").forEach((button) => {
       button.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === button));
+        document.querySelectorAll(".nav-item").forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("active", active);
+          if (active) item.setAttribute("aria-current", "page");
+          else item.removeAttribute("aria-current");
+        });
         document.querySelectorAll(".page").forEach((page) => page.classList.toggle("active", page.id === button.dataset.page));
         $("#page-title").textContent = pageCopy[button.dataset.page][0];
         $("#page-subtitle").textContent = pageCopy[button.dataset.page][1];
       });
     });
 
-    $("#planner-recipes").addEventListener("input", calculatePlan);
-    $("#planner-recipes").addEventListener("change", calculatePlan);
+    $("#planner-recipes").addEventListener("input", () => { updatePlanFromDom(); persist(); renderResults(); });
+    $("#planner-recipes").addEventListener("change", () => { updatePlanFromDom(); persist(); render(); });
+    $("#shopping-list").addEventListener("change", (event) => {
+      const box = event.target.closest("[data-check-id]");
+      if (!box) return;
+      state.checkedItems[box.dataset.checkId] = box.checked;
+      persist();
+      renderResults();
+    });
+    $("#select-all").addEventListener("click", () => { state.recipes.forEach((recipe) => { state.plan[recipe.id].selected = true; }); persist(); render(); });
+    $("#clear-selection").addEventListener("click", () => { state.recipes.forEach((recipe) => { state.plan[recipe.id].selected = false; }); persist(); render(); });
+    $("#uncheck-shop").addEventListener("click", () => { state.checkedItems = {}; persist(); renderResults(); });
+    $("#print-list").addEventListener("click", () => window.print());
     $("#show-recipe-form").addEventListener("click", () => openRecipeForm());
-    $("#export-recipes").addEventListener("click", () => {
-      try {
-        const backup = {
-          format: "gather-recipe-backup",
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          recipes
-        };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `gather-recipes-${new Date().toISOString().slice(0, 10)}.json`;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showStorageNotice(`Backup downloaded with ${recipes.length} recipe${recipes.length === 1 ? "" : "s"}.`, apiReady);
-      } catch (error) {
-        showStorageNotice(`Couldn't export the recipe backup: ${error.message}.`);
-      }
-    });
-    $("#import-recipes").addEventListener("click", () => $("#recipe-backup-file").click());
-    $("#recipe-backup-file").addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        const imported = validateBackup(JSON.parse(await file.text()));
-        const existingIds = new Set(recipes.map((recipe) => recipe.id));
-        const additions = imported.filter((recipe) => !existingIds.has(recipe.id));
-        const duplicates = imported.length - additions.length;
-        if (additions.length === 0) {
-          $("#storage-notice").textContent = `No new recipes to import; all ${duplicates} recipe${duplicates === 1 ? " is" : "s are"} already in your recipe box.`;
-          return;
-        }
-        const confirmation = `Add ${additions.length} recipe${additions.length === 1 ? "" : "s"} from this backup?${duplicates ? ` ${duplicates} matching recipe${duplicates === 1 ? " is" : "s are"} already saved and will be kept unchanged.` : ""}`;
-        if (!window.confirm(confirmation)) return;
-        recipes = [...recipes, ...additions];
-        const saved = await saveRecipes();
-        render();
-        if (saved) {
-          showStorageNotice(`Imported ${additions.length} recipe${additions.length === 1 ? "" : "s"} to data/recipes.csv.${duplicates ? ` Kept ${duplicates} existing duplicate${duplicates === 1 ? "" : "s"}.` : ""}`, true);
-        }
-      } catch (error) {
-        showStorageNotice(`Couldn't import this recipe backup: ${error.message}.`);
-      } finally {
-        event.target.value = "";
-      }
-    });
-    $("#cancel-recipe-form").addEventListener("click", () => {
-      $("#recipe-form-panel").hidden = true;
-      $("#recipe-form").reset();
-      editingId = null;
-    });
-    $("#recipe-form").addEventListener("submit", async (event) => {
+    $("#cancel-recipe-form").addEventListener("click", () => { $("#recipe-form-panel").hidden = true; $("#recipe-form").reset(); editingId = null; });
+    $("#recipe-form").addEventListener("submit", (event) => {
       event.preventDefault();
-      const name = $("#recipe-name").value.trim();
-      const servings = Number($("#recipe-servings").value);
+      if (savingRecipe) return;
+      savingRecipe = true;
+      $("#save-recipe").disabled = true;
       try {
+        const name = $("#recipe-name").value.trim();
+        const servings = Number($("#recipe-servings").value);
         if (!name) throw new Error("Recipe name is required.");
         if (!Number.isInteger(servings) || servings < 1 || servings > 1000) throw new Error("Servings must be a whole number from 1 to 1000.");
         const ingredients = parseIngredients($("#recipe-ingredients").value);
-        const existing = recipes.find((recipe) => recipe.id === editingId);
-        const recipe = {
-          id: editingId || (globalThis.crypto?.randomUUID?.() ?? `recipe-${Date.now()}-${Math.random().toString(16).slice(2)}`),
-          name,
-          servings,
-          ingredients,
-          instructions: $("#recipe-instructions").value.trim()
-        };
-        recipes = existing ? recipes.map((item) => item.id === editingId ? recipe : item) : [...recipes, recipe];
-        const saved = await saveRecipes();
-        render();
+        ingredients.forEach((ingredient) => {
+          if (!resolveIngredient(ingredient.name)) {
+            state.catalog.push({ id: uid("ing"), name: ingredient.name, aliases: [], aisle: "Other", buyUnit: ingredient.unit, packSize: 1, packLabel: ingredient.unit, unitMap: {} });
+          }
+        });
+        const recipe = { id: editingId || uid("recipe"), name, servings, ingredients, instructions: $("#recipe-instructions").value.trim() };
+        const existing = state.recipes.find((item) => item.id === editingId);
+        state.recipes = existing ? state.recipes.map((item) => item.id === editingId ? recipe : item) : [...state.recipes, recipe];
+        if (!state.plan[recipe.id]) state.plan[recipe.id] = { selected: false, servings: recipe.servings };
+        persist(); render();
         $("#recipe-form-panel").hidden = true;
         $("#recipe-form").reset();
         editingId = null;
-        if (saved) {
-          showStorageNotice("Recipe saved to data/recipes.csv.", true);
-          window.setTimeout(() => {
-            if ($("#storage-notice").textContent === "Recipe saved to data/recipes.csv.") showStorageNotice("Connected. Recipes are saved in data/recipes.csv.", true);
-          }, 2200);
-        }
+        showNotice("Recipe saved in this browser.", true);
       } catch (error) {
-        showStorageNotice(error.message);
+        $("#recipe-form-error").textContent = error.message;
+        showNotice(error.message);
+      } finally {
+        savingRecipe = false;
+        $("#save-recipe").disabled = false;
       }
     });
-    $("#recipe-cards").addEventListener("click", async (event) => {
+    $("#recipe-cards").addEventListener("click", (event) => {
       const editButton = event.target.closest("[data-edit-id]");
-      if (editButton) {
-        openRecipeForm(recipes.find((recipe) => recipe.id === editButton.dataset.editId));
-        return;
-      }
+      if (editButton) { openRecipeForm(state.recipes.find((recipe) => recipe.id === editButton.dataset.editId)); return; }
       const deleteButton = event.target.closest("[data-delete-id]");
-      if (deleteButton) {
-        const recipe = recipes.find((item) => item.id === deleteButton.dataset.deleteId);
-        if (recipe && window.confirm(`Delete “${recipe.name}” from your recipe box?`)) {
-          recipes = recipes.filter((item) => item.id !== recipe.id);
-          await saveRecipes();
-          render();
-        }
+      if (!deleteButton) return;
+      const recipe = state.recipes.find((item) => item.id === deleteButton.dataset.deleteId);
+      if (recipe && window.confirm(`Delete “${recipe.name}” from your recipe box?`)) {
+        state.recipes = state.recipes.filter((item) => item.id !== recipe.id);
+        delete state.plan[recipe.id];
+        persist(); render();
       }
     });
-    $("#print-plan").addEventListener("click", () => window.print());
+    $("#catalog-body").addEventListener("change", (event) => {
+      const row = event.target.closest("[data-catalog-id]");
+      if (!row) return;
+      const item = state.catalog.find((entry) => entry.id === row.dataset.catalogId);
+      if (!item) return;
+      const field = event.target.dataset.field;
+      if (field === "aliases") item.aliases = event.target.value.split(",").map((alias) => alias.trim()).filter(Boolean);
+      else if (field === "packSize") item.packSize = Number(event.target.value) || 1;
+      else if (field) item[field] = event.target.value.trim();
+      persist(); render();
+    });
+    $("#catalog-body").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-delete-catalog]");
+      if (!button) return;
+      state.catalog = state.catalog.filter((item) => item.id !== button.dataset.deleteCatalog);
+      persist(); render();
+    });
+    $("#add-catalog-item").addEventListener("click", () => {
+      state.catalog.push({ id: uid("ing"), name: "New ingredient", aliases: [], aisle: "Other", buyUnit: "ea", packSize: 1, packLabel: "1 each", unitMap: {} });
+      persist(); render();
+    });
+    $("#export-data").addEventListener("click", () => {
+      const backup = { format: BACKUP_FORMAT, version: 2, exportedAt: new Date().toISOString(), state };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `gather-personal-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showNotice("Backup downloaded.", true);
+    });
+    $("#import-data").addEventListener("click", () => $("#backup-file").click());
+    $("#backup-file").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const next = sanitizeState(parsed.format === BACKUP_FORMAT ? parsed.state : parsed);
+        if (!window.confirm("Replace the current recipes, plan, and shopping checks with this backup?")) return;
+        state = next; persist(); render();
+        showNotice("Backup imported.", true);
+      } catch (error) {
+        showNotice(`Couldn't import this backup: ${error.message}.`);
+      } finally { event.target.value = ""; }
+    });
+    $("#reset-sample").addEventListener("click", () => {
+      if (!window.confirm("Reset recipes, this week’s plan, and shopping checks to the sample data?")) return;
+      state = sampleState(); persist(); render();
+      showNotice("Sample week restored.", true);
+    });
     $("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date());
-    initializeRecipes();
+
+    const loaded = loadState();
+    state = loaded.state;
+    if (loaded.notice) showNotice(loaded.notice, loaded.ok);
+    persist();
+    render();
+
+    window.Gather = { getState: () => clone(state), collectPlan, parseQuantity, parseIngredients, resolveIngredient, normalizeIngredientName };
   </script>
 </body>
 </html>
