@@ -97,6 +97,11 @@
     .recipe-card h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
     .card-meta { margin: 6px 0 12px; color: var(--muted); font-size: 12px; }
     .ingredient-preview { margin: 0 0 16px; color: #4f5d54; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .card-scaler { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; color: #4f5d54; font-size: 12px; }
+    .card-scaler .scale-btn { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 16px; line-height: 1; }
+    .card-scaler input { width: 48px; height: 32px; border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+    .card-scaler .scale-reset { border: 0; background: transparent; color: var(--green-dark); font-size: 12px; font-weight: 700; padding: 0 4px; }
+    .card-scaler .scale-reset[hidden] { display: none; }
     .form-grid { display: grid; grid-template-columns: 1fr 140px; gap: 13px; margin: 8px 0 13px; }
     .field { display: grid; gap: 6px; color: #556259; font-size: 12px; font-weight: 700; }
     .field input, .field textarea, .field select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; }
@@ -422,6 +427,7 @@
     let state = null;
     let editingId = null;
     let savingRecipe = false;
+    const cardServings = {};
     const $ = (selector) => document.querySelector(selector);
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -618,6 +624,106 @@
       return null;
     }
 
+    function isKitchenFraction(value) {
+      const frac = Math.abs(value - Math.round(value));
+      const targets = [0, 0.125, 0.25, 1 / 3, 0.375, 0.5, 0.625, 2 / 3, 0.75, 0.875];
+      return targets.some((target) => Math.abs(frac - target) < 0.03) || Math.abs(frac) < 0.03;
+    }
+
+    function formatKitchenNumber(value) {
+      if (!Number.isFinite(value)) return "—";
+      const sign = value < 0 ? "-" : "";
+      const abs = Math.abs(value);
+      const whole = Math.floor(abs + 1e-9);
+      const frac = abs - whole;
+      const candidates = [
+        [0, ""], [0.125, "1/8"], [0.25, "1/4"], [1 / 3, "1/3"], [0.375, "3/8"],
+        [0.5, "1/2"], [0.625, "5/8"], [2 / 3, "2/3"], [0.75, "3/4"], [0.875, "7/8"], [1, ""]
+      ];
+      let best = candidates[0];
+      let bestDiff = Infinity;
+      candidates.forEach((candidate) => {
+        const diff = Math.abs(frac - candidate[0]);
+        if (diff < bestDiff) { best = candidate; bestDiff = diff; }
+      });
+      if (bestDiff > 0.03) return `${sign}${formatNumber(abs)}`;
+      if (best[0] === 1) return `${sign}${whole + 1}`;
+      if (!best[1]) return `${sign}${whole}`;
+      return whole ? `${sign}${whole} ${best[1]}` : `${sign}${best[1]}`;
+    }
+
+    function formatKitchenAmount(quantity, unit) {
+      const unitKey = canonicalUnitKey(unit);
+      const info = unitInfo(unitKey);
+      if (info?.dimension === "weight") {
+        const ounces = quantity * info.factor / units.oz.factor;
+        const pounds = ounces / 16;
+        const quarterPound = Math.abs(pounds * 4 - Math.round(pounds * 4)) < 0.03;
+        if ((unitKey === "lb" || unitKey === "lbs" || unitKey === "pound" || unitKey === "pounds" || ounces >= 16) && quarterPound) {
+          return `${formatKitchenNumber(pounds)} lb`;
+        }
+        return `${formatKitchenNumber(ounces)} oz`;
+      }
+      if (info?.dimension === "volume") {
+        const ml = quantity * info.factor;
+        const inOriginal = ml / info.factor;
+        if (isKitchenFraction(inOriginal)) {
+          const label = unitKey === "cup" || unitKey === "cups" ? (Math.abs(inOriginal - 1) < 0.001 ? "cup" : "cups") : unitKey;
+          return `${formatKitchenNumber(inOriginal)} ${label}`;
+        }
+        const cups = ml / units.cup.factor;
+        if (cups >= 0.25 && isKitchenFraction(cups)) return `${formatKitchenNumber(cups)} ${Math.abs(cups - 1) < 0.001 ? "cup" : "cups"}`;
+        const tbsp = ml / units.tbsp.factor;
+        if (tbsp >= 1 && isKitchenFraction(tbsp)) return `${formatKitchenNumber(tbsp)} tbsp`;
+        return `${formatKitchenNumber(ml / units.tsp.factor)} tsp`;
+      }
+      const label = ["ea", "each", "item", "items"].includes(unitKey) ? "each" : unitKey.replace(/s$/, "");
+      const plural = label === "each" ? "each" : `${label}${Math.abs(quantity - 1) < 0.001 ? "" : "s"}`;
+      return `${formatKitchenNumber(quantity)} ${plural}`;
+    }
+
+    function countUnitKey(unit) {
+      const unitKey = canonicalUnitKey(unit);
+      if (["ea", "each", "item", "items"].includes(unitKey)) return "ea";
+      return unitKey.replace(/s$/, "") || unitKey;
+    }
+
+    function emptyGroups() {
+      return { weight: 0, volume: 0, counts: {} };
+    }
+
+    function addGroupAmount(groups, quantity, unit) {
+      const info = unitInfo(unit);
+      if (!info) {
+        const key = canonicalUnitKey(unit) || "unit";
+        groups.counts[key] = (groups.counts[key] || 0) + quantity;
+        return;
+      }
+      if (info.dimension === "weight") groups.weight += quantity * info.factor;
+      else if (info.dimension === "volume") groups.volume += quantity * info.factor;
+      else {
+        const key = countUnitKey(unit);
+        groups.counts[key] = (groups.counts[key] || 0) + quantity;
+      }
+    }
+
+    function formatGroups(groups, formatter) {
+      const parts = [];
+      if (groups.volume > 0) parts.push(formatter(groups.volume / units.cup.factor, "cup"));
+      if (groups.weight > 0) parts.push(formatter(groups.weight / units.oz.factor, "oz"));
+      Object.entries(groups.counts).forEach(([unit, amount]) => {
+        if (amount > 0) parts.push(formatter(amount, unit === "ea" ? "ea" : unit));
+      });
+      return parts;
+    }
+
+    function formatLineTotal(line, formatter = formatAmount) {
+      const parts = formatGroups(line.groups || emptyGroups(), formatter);
+      if (parts.length > 1) return parts.join(" + ");
+      if (line.exact > 0) return formatter(line.exact, line.item.buyUnit);
+      return parts[0] || "—";
+    }
+
     function formatAmount(amount, unit) {
       const unitKey = canonicalUnitKey(unit);
       const info = unitInfo(unitKey);
@@ -665,15 +771,22 @@
             name: ingredient.name, aisle: "Other", buyUnit: ingredient.unit, packSize: 1, packLabel: ingredient.unit, unitMap: {}
           };
           const converted = convertToBuyUnit(ingredient.quantity * scale, ingredient.unit, item);
-          if (!totals.has(item.id)) totals.set(item.id, { item, exact: 0, allocations: [] });
+          if (!totals.has(item.id)) totals.set(item.id, { item, exact: 0, mixed: false, groups: emptyGroups(), allocations: [] });
           const total = totals.get(item.id);
-          if (converted != null) total.exact += converted;
+          if (converted != null) {
+            total.exact += converted;
+            addGroupAmount(total.groups, converted, item.buyUnit);
+          } else {
+            total.mixed = true;
+            addGroupAmount(total.groups, ingredient.quantity * scale, ingredient.unit);
+          }
           total.allocations.push({ recipeName: entry.recipe.name, amount: ingredient.quantity * scale, unit: ingredient.unit });
         });
       });
       const lines = [...totals.values()].map((total) => {
-        const packs = total.exact > 0 ? Math.ceil((total.exact - 1e-9) / (total.item.packSize || 1)) : 0;
-        return { ...total, packs };
+        const mixed = total.mixed || formatGroups(total.groups, formatAmount).length > 1;
+        const packs = !mixed && total.exact > 0 ? Math.ceil((total.exact - 1e-9) / (total.item.packSize || 1)) : 0;
+        return { ...total, mixed, packs, headline: formatLineTotal({ ...total, mixed }) };
       }).sort((a, b) => {
         const aisle = AISLE_ORDER.indexOf(a.item.aisle) - AISLE_ORDER.indexOf(b.item.aisle);
         return aisle || a.item.name.localeCompare(b.item.name);
@@ -729,9 +842,9 @@
               <input class="shop-check" type="checkbox" data-check-id="${escapeHtml(line.item.id)}" ${state.checkedItems[line.item.id] ? "checked" : ""}>
               <span>
                 <span class="shop-name">${escapeHtml(line.item.name)}</span>
-                <span class="shop-detail">Need ${escapeHtml(formatAmount(line.exact, line.item.buyUnit))} · pack hint: ${line.packs} × ${escapeHtml(line.item.packLabel)}</span>
+                <span class="shop-detail">Need ${escapeHtml(line.headline)} · ${line.mixed ? "mixed units" : `pack hint: ${line.packs} × ${escapeHtml(line.item.packLabel)}`}</span>
               </span>
-              <span class="shop-amount">${escapeHtml(formatAmount(line.exact, line.item.buyUnit))}</span>
+              <span class="shop-amount">${escapeHtml(line.headline)}</span>
             </label>`).join("")}
         </section>`).join("");
     }
@@ -744,7 +857,7 @@
       }
       root.innerHTML = plan.lines.map((line) => `
         <article class="portion-card">
-          <div class="portion-heading"><span>${escapeHtml(line.item.name)}</span><span>${escapeHtml(formatAmount(line.exact, line.item.buyUnit))}</span></div>
+          <div class="portion-heading"><span>${escapeHtml(line.item.name)}</span><span>${escapeHtml(line.headline)}</span></div>
           ${line.allocations.map((allocation) => `<div class="portion-line"><span>${escapeHtml(allocation.recipeName)}</span><strong>${escapeHtml(formatAmount(allocation.amount, allocation.unit))}</strong></div>`).join("")}
         </article>`).join("");
     }
@@ -755,16 +868,38 @@
         container.innerHTML = '<div class="empty-state">No recipes yet. Add the first meal you want to cook this week.</div>';
         return;
       }
-      container.innerHTML = state.recipes.map((recipe) => `
-        <article class="recipe-card">
+      container.innerHTML = state.recipes.map((recipe) => {
+        const cookFor = cardServings[recipe.id] || recipe.servings;
+        const scale = cookFor / recipe.servings;
+        const changed = cookFor !== recipe.servings;
+        return `
+        <article class="recipe-card" data-recipe-card="${escapeHtml(recipe.id)}">
           <h3>${escapeHtml(recipe.name)}</h3>
-          <p class="card-meta">Makes ${recipe.servings} · ${recipe.ingredients.length} ingredients</p>
-          <p class="ingredient-preview">${recipe.ingredients.map((item) => `${formatNumber(item.quantity)} ${escapeHtml(item.unit)} ${escapeHtml(item.name)}`).join("<br>")}</p>
+          <p class="card-meta">Makes ${recipe.servings} · ${recipe.ingredients.length} ingredients${changed ? ` · scaled to ${cookFor}` : ""}</p>
+          <div class="card-scaler">
+            <span>Cook for</span>
+            <button class="scale-btn" type="button" data-scale-dec="${escapeHtml(recipe.id)}" aria-label="Fewer servings for ${escapeHtml(recipe.name)}">−</button>
+            <input type="number" min="1" max="1000" step="1" value="${escapeHtml(cookFor)}" data-card-servings="${escapeHtml(recipe.id)}" aria-label="Cook servings for ${escapeHtml(recipe.name)}">
+            <button class="scale-btn" type="button" data-scale-inc="${escapeHtml(recipe.id)}" aria-label="More servings for ${escapeHtml(recipe.name)}">+</button>
+            <span>servings</span>
+            <button class="scale-reset" type="button" data-scale-reset="${escapeHtml(recipe.id)}" ${changed ? "" : "hidden"}>Reset</button>
+          </div>
+          <p class="ingredient-preview" data-card-preview="${escapeHtml(recipe.id)}">${recipe.ingredients.map((item) => `${escapeHtml(formatKitchenAmount(item.quantity * scale, item.unit))} ${escapeHtml(item.name)}`).join("<br>")}</p>
           <div class="recipe-card-actions">
             <button class="button secondary small" type="button" data-edit-id="${escapeHtml(recipe.id)}">Edit</button>
             <button class="button danger small" type="button" data-delete-id="${escapeHtml(recipe.id)}">Delete</button>
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
+    }
+
+    function setCardServings(recipeId, value) {
+      const recipe = state.recipes.find((item) => item.id === recipeId);
+      if (!recipe) return;
+      const servings = Number(value);
+      if (!Number.isInteger(servings) || servings < 1 || servings > 1000) return;
+      cardServings[recipeId] = servings;
+      renderRecipeCards();
     }
 
     function renderCatalog() {
@@ -898,6 +1033,24 @@
       }
     });
     $("#recipe-cards").addEventListener("click", (event) => {
+      const dec = event.target.closest("[data-scale-dec]");
+      if (dec) {
+        const recipe = state.recipes.find((item) => item.id === dec.dataset.scaleDec);
+        setCardServings(recipe.id, (cardServings[recipe.id] || recipe.servings) - 1);
+        return;
+      }
+      const inc = event.target.closest("[data-scale-inc]");
+      if (inc) {
+        const recipe = state.recipes.find((item) => item.id === inc.dataset.scaleInc);
+        setCardServings(recipe.id, (cardServings[recipe.id] || recipe.servings) + 1);
+        return;
+      }
+      const reset = event.target.closest("[data-scale-reset]");
+      if (reset) {
+        const recipe = state.recipes.find((item) => item.id === reset.dataset.scaleReset);
+        setCardServings(recipe.id, recipe.servings);
+        return;
+      }
       const editButton = event.target.closest("[data-edit-id]");
       if (editButton) { openRecipeForm(state.recipes.find((recipe) => recipe.id === editButton.dataset.editId)); return; }
       const deleteButton = event.target.closest("[data-delete-id]");
@@ -906,8 +1059,14 @@
       if (recipe && window.confirm(`Delete “${recipe.name}” from your recipe box?`)) {
         state.recipes = state.recipes.filter((item) => item.id !== recipe.id);
         delete state.plan[recipe.id];
+        delete cardServings[recipe.id];
         persist(); render();
       }
+    });
+    $("#recipe-cards").addEventListener("change", (event) => {
+      const input = event.target.closest("[data-card-servings]");
+      if (!input) return;
+      setCardServings(input.dataset.cardServings, input.value);
     });
     $("#catalog-body").addEventListener("change", (event) => {
       const row = event.target.closest("[data-catalog-id]");
@@ -957,7 +1116,9 @@
     });
     $("#reset-sample").addEventListener("click", () => {
       if (!window.confirm("Reset recipes, this week’s plan, and shopping checks to the sample data?")) return;
-      state = sampleState(); persist(); render();
+      state = sampleState();
+      Object.keys(cardServings).forEach((key) => delete cardServings[key]);
+      persist(); render();
       showNotice("Sample week restored.", true);
     });
     $("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date());
@@ -968,7 +1129,7 @@
     persist();
     render();
 
-    window.Gather = { getState: () => clone(state), collectPlan, parseQuantity, parseIngredients, resolveIngredient, normalizeIngredientName };
+    window.Gather = { getState: () => clone(state), collectPlan, parseQuantity, parseIngredients, resolveIngredient, normalizeIngredientName, formatKitchenAmount, formatLineTotal };
   </script>
 </body>
 </html>

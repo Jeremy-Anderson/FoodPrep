@@ -901,6 +901,48 @@
       return null;
     }
 
+    function countUnitKey(unit) {
+      const unitKey = canonicalUnitKey(unit);
+      if (["ea", "each", "item", "items"].includes(unitKey)) return "ea";
+      return unitKey.replace(/s$/, "") || unitKey;
+    }
+
+    function emptyGroups() {
+      return { weight: 0, volume: 0, counts: {} };
+    }
+
+    function addGroupAmount(groups, quantity, unit) {
+      const info = unitInfo(unit);
+      if (!info) {
+        const key = canonicalUnitKey(unit) || "unit";
+        groups.counts[key] = (groups.counts[key] || 0) + quantity;
+        return;
+      }
+      if (info.dimension === "weight") groups.weight += quantity * info.factor;
+      else if (info.dimension === "volume") groups.volume += quantity * info.factor;
+      else {
+        const key = countUnitKey(unit);
+        groups.counts[key] = (groups.counts[key] || 0) + quantity;
+      }
+    }
+
+    function formatGroups(groups, formatter) {
+      const parts = [];
+      if (groups.volume > 0) parts.push(formatter(groups.volume / units.cup.factor, "cup"));
+      if (groups.weight > 0) parts.push(formatter(groups.weight / units.oz.factor, "oz"));
+      Object.entries(groups.counts).forEach(([unit, amount]) => {
+        if (amount > 0) parts.push(formatter(amount, unit === "ea" ? "ea" : unit));
+      });
+      return parts;
+    }
+
+    function formatLineTotal(line, formatter = formatBuyAmount) {
+      const parts = formatGroups(line.groups || emptyGroups(), formatter);
+      if (parts.length > 1) return parts.join(" + ");
+      if (line.exact > 0) return formatter(line.exact, line.item.buyUnit);
+      return parts[0] || "—";
+    }
+
     function formatBuyAmount(amount, unit) {
       const unitKey = canonicalUnitKey(unit);
       if (unitInfo(unitKey)?.dimension === "weight") {
@@ -1002,6 +1044,8 @@
             totals.set(key, {
               item,
               exact: 0,
+              mixed: false,
+              groups: emptyGroups(),
               unconverted: [],
               allocations: [],
               sources: new Set()
@@ -1010,9 +1054,12 @@
           const total = totals.get(key);
           total.sources.add(ingredient.name);
           if (converted == null) {
+            total.mixed = true;
             total.unconverted.push({ quantity: ingredient.quantity * scale, unit: ingredient.unit, recipeName: entry.recipe.name });
+            addGroupAmount(total.groups, ingredient.quantity * scale, ingredient.unit);
           } else {
             total.exact += converted;
+            addGroupAmount(total.groups, converted, item.buyUnit);
           }
           total.allocations.push({
             recipeName: entry.recipe.name,
@@ -1025,13 +1072,16 @@
         });
       });
       const lines = [...totals.values()].map((total) => {
+        const mixed = total.mixed || formatGroups(total.groups, formatBuyAmount).length > 1;
         const packSize = total.item.packSize || 1;
-        const packs = total.exact > 0 ? Math.ceil((total.exact - 1e-9) / packSize) : 0;
+        const packs = !mixed && total.exact > 0 ? Math.ceil((total.exact - 1e-9) / packSize) : 0;
         const buyQty = packs * packSize;
         return {
           ...total,
+          mixed,
           packs,
           buyQty,
+          headline: formatLineTotal({ ...total, mixed }),
           exactCost: total.exact * (total.item.unitCost || 0),
           packCost: buyQty * (total.item.unitCost || 0)
         };
@@ -1110,9 +1160,9 @@
         <div class="result-item" data-ingredient-id="${escapeHtml(line.item.id)}">
           <div>
             <div class="result-name">${escapeHtml(line.item.name)}</div>
-            <div class="result-detail">${escapeHtml(line.item.aisle)} · exact ${escapeHtml(formatBuyAmount(line.exact, line.item.buyUnit))} · ${line.allocations.length} recipe portion${line.allocations.length === 1 ? "" : "s"}</div>
+            <div class="result-detail">${escapeHtml(line.item.aisle)} · exact ${escapeHtml(line.headline)} · ${line.allocations.length} recipe portion${line.allocations.length === 1 ? "" : "s"}</div>
           </div>
-          <div class="result-amount">Buy ${line.packs} × ${escapeHtml(line.item.packLabel)}</div>
+          <div class="result-amount">${line.mixed ? escapeHtml(line.headline) : `Buy ${line.packs} × ${escapeHtml(line.item.packLabel)}`}</div>
         </div>`).join("") || '<div class="empty-state">No ingredients found in the selected recipes.</div>';
     }
 
@@ -1124,7 +1174,7 @@
       }
       prep.innerHTML = plan.lines.map((line) => `
         <article class="portion-card">
-          <div class="portion-heading"><span>${escapeHtml(line.item.name)}</span><span>Exact ${escapeHtml(formatBuyAmount(line.exact, line.item.buyUnit))}</span></div>
+          <div class="portion-heading"><span>${escapeHtml(line.item.name)}</span><span>Exact ${escapeHtml(line.headline)}</span></div>
           ${line.allocations.map((allocation) => `<div class="portion-line"><span>${escapeHtml(allocation.recipeName)}</span><strong>${escapeHtml(formatDumpAmount(allocation.batch, allocation.unit))}</strong></div>`).join("")}
         </article>`).join("");
     }
@@ -1153,9 +1203,9 @@
               <input class="shop-check" type="checkbox" data-check-id="${escapeHtml(line.item.id)}" ${state.checkedItems[line.item.id] ? "checked" : ""}>
               <span>
                 <span class="shop-name">${escapeHtml(line.item.name)}</span>
-                <span class="shop-detail">Exact ${escapeHtml(formatBuyAmount(line.exact, line.item.buyUnit))} · Buy ${line.packs} × ${escapeHtml(line.item.packLabel)} · ${money(line.packCost)}</span>
+                <span class="shop-detail">Exact ${escapeHtml(line.headline)} · ${line.mixed ? "mixed units" : `Buy ${line.packs} × ${escapeHtml(line.item.packLabel)} · ${money(line.packCost)}`}</span>
               </span>
-              <span class="shop-amount">${escapeHtml(formatBuyAmount(line.buyQty, line.item.buyUnit))}</span>
+              <span class="shop-amount">${escapeHtml(line.mixed ? line.headline : formatBuyAmount(line.buyQty, line.item.buyUnit))}</span>
             </label>`).join("")}
         </section>`).join("");
     }
@@ -1234,7 +1284,7 @@
         <table class="cost-table">
           <thead><tr><th>Ingredient</th><th>Exact</th><th>Buy</th><th>Spend</th></tr></thead>
           <tbody>
-            ${plan.lines.map((line) => `<tr><td>${escapeHtml(line.item.name)}</td><td>${escapeHtml(formatBuyAmount(line.exact, line.item.buyUnit))}</td><td>${line.packs} × ${escapeHtml(line.item.packLabel)}</td><td>${money(line.packCost)}</td></tr>`).join("")}
+            ${plan.lines.map((line) => `<tr><td>${escapeHtml(line.item.name)}</td><td>${escapeHtml(line.headline)}</td><td>${line.mixed ? "mixed units" : `${line.packs} × ${escapeHtml(line.item.packLabel)}`}</td><td>${money(line.packCost)}</td></tr>`).join("")}
           </tbody>
         </table>`;
     }
@@ -1539,6 +1589,7 @@
       resolveIngredient,
       normalizeIngredientName,
       convertToBuyUnit,
+      formatLineTotal,
       resetSample: () => { state = sampleState(); persist(); render(); }
     };
   </script>
